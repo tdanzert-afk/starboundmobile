@@ -51,7 +51,9 @@
     .skills-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
     .skills-grid .check-row { margin-bottom: 0; }
     .ability-card { background: var(--soft); border: 1px solid var(--line); border-radius: 18px; padding: 14px; text-align: center; }
-    .ability-card input { text-align: center; border: 0; background: transparent; font-size: 34px; font-weight: 900; padding: 4px; }
+    .ability-card input[type="number"] { text-align: center; border: 0; background: transparent; font-size: 34px; font-weight: 900; padding: 4px; }
+    .ability-save-label { display: flex; justify-content: center; align-items: center; gap: 6px; margin-top: 8px; font-size: 12px; font-weight: bold; color: var(--muted); }
+    .ability-save-checkbox { width: 14px; height: 14px; min-height: 14px; flex: 0 0 auto; padding: 0; }
     .ability-preview {
       display: grid;
       grid-template-columns: repeat(6, 1fr);
@@ -142,6 +144,8 @@
       padding-left: 18px;
     }
     .device-top { display: grid; grid-template-columns: 1fr 1fr auto; gap: 8px; }
+    .device-integrated-label { display: flex; gap: 8px; align-items: center; font-weight: bold; font-size: 14px; color: var(--ink); }
+    .device-integrated-checkbox { width: 16px; height: 16px; min-height: 16px; flex: 0 0 auto; padding: 0; }
     .device-picker, .ability-picker { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: end; margin-bottom: 12px; }
     .inventory-top { display: grid; grid-template-columns: 1.4fr 90px 1fr 1fr auto; gap: 8px; align-items: end; }
     .feature-top { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: end; }
@@ -376,9 +380,22 @@
       padding: 10px;
     }
 
-    .mobile-optimized .ability-card input {
+    .mobile-optimized .ability-card input[type="number"] {
       font-size: 28px;
       min-height: 40px;
+    }
+
+    .mobile-optimized .ability-save-checkbox {
+      width: 16px;
+      height: 16px;
+      min-height: 16px;
+    }
+
+    .mobile-optimized .device-integrated-checkbox {
+      width: 18px;
+      height: 18px;
+      min-height: 18px;
+      padding: 0;
     }
 
     .mobile-optimized .skills-grid {
@@ -1953,7 +1970,7 @@
       `).join("");
     }
 
-    function renderAbilityScores(){ document.getElementById("abilityScores").innerHTML = Object.entries(abilityNames).map(([key,label]) => `<div class="ability-card"><div class="label-text">${label}</div><input type="number" value="${character.attributes[key]}" onchange="updateAttribute('${key}', this.value)" /><div class="mod">${signed(mod(character.attributes[key]))}</div><label style="display:flex;justify-content:center;gap:6px;margin-top:8px;font-size:12px;font-weight:bold;color:var(--muted)"><input type="checkbox" ${character.saves[key] ? "checked" : ""} onchange="updateSave('${key}', this.checked)" /> Save Proficiency</label></div>`).join(""); }
+    function renderAbilityScores(){ document.getElementById("abilityScores").innerHTML = Object.entries(abilityNames).map(([key,label]) => `<div class="ability-card"><div class="label-text">${label}</div><input type="number" value="${character.attributes[key]}" onchange="updateAttribute('${key}', this.value)" /><div class="mod">${signed(mod(character.attributes[key]))}</div><label class="ability-save-label"><input class="ability-save-checkbox" type="checkbox" ${character.saves[key] ? "checked" : ""} onchange="updateSave('${key}', this.checked)" /> Save Proficiency</label></div>`).join(""); }
     function updateAttribute(key,value){ character.attributes[key] = Number(value); renderDynamic(); }
     function updateSave(key,value){ character.saves[key] = value; renderDynamic(); }
     function renderSkills(){ document.getElementById("skills").innerHTML = skills.map(([key,label,ability]) => { const total = mod(character.attributes[ability]) + (character.skills[key] ? Number(character.proficiencyBonus) : 0); return `<label class="check-row"><span><input type="checkbox" ${character.skills[key] ? "checked" : ""} onchange="updateSkill('${key}', this.checked)" /> ${label}</span><strong>${signed(total)}</strong></label>`; }).join(""); }
@@ -2067,7 +2084,7 @@
     }
 
     function renderDevices(){
-      document.getElementById("devicesList").innerHTML = character.devices.map((d,i) => `<div class="device-row"><div class="device-top"><input placeholder="Device name" value="${escapeHtml(d.name)}" oninput="character.devices[${i}].name=this.value; saveLocal()" /><input placeholder="Type / Category" value="${escapeHtml(d.category || d.type || "")}" oninput="character.devices[${i}].category=this.value; saveLocal()" /><button class="delete-btn" onclick="deleteDevice(${i})">Delete</button></div><label style="display:flex;gap:8px;align-items:center;font-weight:bold;font-size:14px"><input type="checkbox" ${d.integrated ? "checked" : ""} onchange="character.devices[${i}].integrated=this.checked; saveLocal()" /> Integrated</label><textarea placeholder="Effect / integration notes" oninput="character.devices[${i}].effect=this.value; saveLocal()">${escapeHtml(d.effect)}</textarea></div>`).join("");
+      document.getElementById("devicesList").innerHTML = character.devices.map((d,i) => `<div class="device-row"><div class="device-top"><input placeholder="Device name" value="${escapeHtml(d.name)}" oninput="character.devices[${i}].name=this.value; saveLocal()" /><input placeholder="Type / Category" value="${escapeHtml(d.category || d.type || "")}" oninput="character.devices[${i}].category=this.value; saveLocal()" /><button class="delete-btn" onclick="deleteDevice(${i})">Delete</button></div><label class="device-integrated-label"><input class="device-integrated-checkbox" type="checkbox" ${d.integrated ? "checked" : ""} onchange="character.devices[${i}].integrated=this.checked; saveLocal()" /> Integrated</label><textarea placeholder="Effect / integration notes" oninput="character.devices[${i}].effect=this.value; saveLocal()">${escapeHtml(d.effect)}</textarea></div>`).join("");
     }
 
     function addSelectedDevice(){
