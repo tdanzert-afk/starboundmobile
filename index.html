@@ -1,0 +1,2189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Starbound Character Sheet - Mobile</title>
+  <style>
+    :root {
+      --bg: #eef2f6;
+      --panel: #ffffff;
+      --ink: #0b1220;
+      --muted: #64748b;
+      --line: #cbd5e1;
+      --accent: #06b6d4;
+      --accent-dark: #0e7490;
+      --dark: #020617;
+      --soft: #f8fafc;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: Arial, Helvetica, sans-serif; background: radial-gradient(circle at top left, #dff8ff, transparent 32rem), var(--bg); color: var(--ink); }
+    header { position: sticky; top: 0; z-index: 10; background: rgba(2, 6, 23, 0.96); color: white; border-bottom: 3px solid var(--accent); padding: 16px; }
+    .header-inner { max-width: 1200px; margin: 0 auto; display: flex; justify-content: space-between; gap: 16px; align-items: center; flex-wrap: wrap; }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .logo { width: 46px; height: 46px; border: 1px solid rgba(6, 182, 212, 0.55); border-radius: 14px; display: grid; place-items: center; background: rgba(6, 182, 212, 0.12); font-size: 24px; }
+    h1 { margin: 0; letter-spacing: 0.18em; text-transform: uppercase; font-size: 28px; line-height: 1; }
+    .subtitle { margin-top: 5px; color: #a5f3fc; text-transform: uppercase; letter-spacing: 0.22em; font-size: 11px; font-weight: bold; }
+    .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    button, .file-button { border: 0; border-radius: 12px; padding: 10px 13px; font-weight: 800; cursor: pointer; background: var(--accent); color: #001018; font-size: 14px; }
+    button.secondary, .file-button.secondary { background: transparent; color: white; border: 1px solid #334155; }
+    button:hover, .file-button:hover { filter: brightness(1.08); }
+    main { max-width: 1200px; margin: 0 auto; padding: 20px; }
+    .top-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; background: var(--panel); border: 1px solid var(--line); border-radius: 24px; padding: 16px; box-shadow: 0 12px 30px rgba(15, 23, 42, 0.08); margin-bottom: 10px; }
+    .identity-bar { display: grid; grid-template-columns: minmax(220px, 360px) 150px; gap: 12px; background: var(--panel); border: 1px solid var(--line); border-radius: 20px; padding: 12px; box-shadow: 0 8px 22px rgba(15, 23, 42, 0.06); margin-bottom: 14px; max-width: 540px; }
+    .compact-identity { align-items: end; }
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+    .tab { background: white; color: var(--muted); border: 1px solid var(--line); letter-spacing: 0.12em; text-transform: uppercase; font-size: 12px; }
+    .tab.active { background: var(--dark); color: #a5f3fc; border-color: var(--dark); }
+    .tab-page { display: none; }
+    .tab-page.active { display: block; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 22px; overflow: hidden; box-shadow: 0 8px 20px rgba(15, 23, 42, 0.05); margin-bottom: 16px; }
+    .panel-title { background: var(--dark); color: white; padding: 12px 14px; font-weight: 900; letter-spacing: 0.18em; text-transform: uppercase; font-size: 13px; border-bottom: 2px solid var(--accent); }
+    .panel-body { padding: 14px; }
+    label { display: block; }
+    .label-text { display: block; margin-bottom: 5px; color: var(--muted); font-size: 10px; font-weight: 900; letter-spacing: 0.16em; text-transform: uppercase; }
+    input, select, textarea { width: 100%; border: 1px solid var(--line); border-radius: 12px; background: white; color: var(--ink); padding: 10px; font-size: 14px; outline: none; }
+    input:focus, select:focus, textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(6, 182, 212, 0.15); }
+    textarea { min-height: 150px; resize: vertical; line-height: 1.45; }
+    .small-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .ability-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .skills-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .skills-grid .check-row { margin-bottom: 0; }
+    .ability-card { background: var(--soft); border: 1px solid var(--line); border-radius: 18px; padding: 14px; text-align: center; }
+    .ability-card input { text-align: center; border: 0; background: transparent; font-size: 34px; font-weight: 900; padding: 4px; }
+    .ability-preview {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 8px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 10px;
+      margin-bottom: 14px;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.05);
+    }
+    .preview-stat {
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: var(--soft);
+      padding: 8px;
+      text-align: center;
+    }
+    .preview-stat-name {
+      color: var(--muted);
+      font-size: 10px;
+      font-weight: 900;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+    .preview-stat-score {
+      margin-top: 3px;
+      font-size: 18px;
+      font-weight: 900;
+      line-height: 1;
+    }
+    .preview-stat-mod {
+      margin-top: 2px;
+      color: var(--accent-dark);
+      font-size: 13px;
+      font-weight: 900;
+    }
+    .mod { color: var(--accent-dark); font-size: 19px; font-weight: 900; }
+    .check-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; border: 1px solid var(--line); border-radius: 12px; padding: 9px 10px; margin-bottom: 8px; font-size: 14px; background: white; }
+    .check-row input { width: auto; }
+    .row-list { display: grid; gap: 10px; }
+    .weapon-row, .device-row, .inventory-row, .feature-row { display: grid; gap: 8px; border: 1px solid var(--line); border-radius: 16px; padding: 10px; background: var(--soft); }
+    .weapon-row { grid-template-columns: 1fr; }
+    .weapon-top-grid { display: grid; grid-template-columns: 1.2fr 1.2fr 1fr 1.4fr 1fr auto; gap: 8px; align-items: end; }
+    .protection-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+    .protection-notes { margin-top: 10px; }
+    .protection-rules {
+      margin-top: 12px;
+      display: grid;
+      grid-template-columns: 220px 1fr;
+      gap: 10px;
+      align-items: stretch;
+    }
+    .protection-ac-box {
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: var(--soft);
+      padding: 12px;
+      display: grid;
+      align-content: center;
+      gap: 4px;
+      text-align: center;
+      font-weight: 900;
+    }
+    .protection-ac-box .big-number {
+      color: var(--accent-dark);
+      font-size: 34px;
+      line-height: 1;
+    }
+    .protection-detail-box {
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: var(--soft);
+      padding: 12px;
+      font-size: 13px;
+      line-height: 1.45;
+    }
+    .protection-detail-box strong {
+      display: block;
+      margin-bottom: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      font-size: 11px;
+      color: var(--accent-dark);
+    }
+    .protection-detail-box ul {
+      margin: 6px 0 0;
+      padding-left: 18px;
+    }
+    .device-top { display: grid; grid-template-columns: 1fr 1fr auto; gap: 8px; }
+    .device-picker, .ability-picker { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: end; margin-bottom: 12px; }
+    .inventory-top { display: grid; grid-template-columns: 1.4fr 90px 1fr 1fr auto; gap: 8px; align-items: end; }
+    .feature-top { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: end; }
+    .character-detail-grid { display: grid; grid-template-columns: 220px 1fr; gap: 14px; align-items: stretch; }
+    .character-art-box {
+      border: 1px dashed var(--line);
+      border-radius: 18px;
+      background: var(--soft);
+      min-height: 260px;
+      padding: 12px;
+      display: grid;
+      gap: 10px;
+      align-content: start;
+    }
+    .character-art-preview {
+      width: 100%;
+      min-height: 180px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: white;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 800;
+      text-align: center;
+      padding: 10px;
+    }
+    .character-art-preview img {
+      width: 100%;
+      height: 100%;
+      max-height: 240px;
+      object-fit: cover;
+      display: block;
+    }
+    .credits-box { display: grid; grid-template-columns: 1fr 160px; gap: 12px; align-items: end; margin-bottom: 12px; }
+    .credits-total { border: 1px solid var(--line); border-radius: 16px; background: var(--soft); padding: 12px; font-weight: 900; text-align: center; }
+    .credits-total span { display: block; color: var(--accent-dark); font-size: 28px; line-height: 1; margin-top: 4px; }
+    .ability-entry { border: 1px solid var(--line); border-radius: 18px; padding: 12px; background: var(--soft); display: grid; gap: 10px; }
+    .ability-header-grid { display: grid; grid-template-columns: 1.2fr 1fr auto; gap: 8px; align-items: end; }
+    .ability-detail-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .delete-btn { background: #fee2e2; color: #991b1b; padding: 8px 10px; }
+    .add-btn { margin-top: 10px; }
+    .stat-box { border: 1px solid var(--line); border-radius: 14px; padding: 12px; background: var(--soft); font-weight: 900; }
+    .reserve-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; margin-top: 12px; }
+    .level-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+    .footer-note { color: var(--muted); font-size: 12px; text-align: center; padding: 24px 0; }
+    @media (max-width: 900px) { .top-grid, .small-grid, .ability-grid, .grid-2, .level-grid, .reserve-grid, .ability-detail-grid, .ability-header-grid, .weapon-top-grid, .protection-grid { grid-template-columns: 1fr; } .weapon-row, .device-top, .inventory-top, .feature-top, .character-detail-grid, .credits-box, .protection-grid, .protection-rules { grid-template-columns: 1fr; } header { position: static; } }
+    @media (max-width: 560px) { .skills-grid { grid-template-columns: 1fr; } }
+    @media print { header, .tabs, .actions, .add-btn, .delete-btn { display: none !important; } body { background: white; } main { padding: 0; } .tab-page { display: block !important; page-break-after: always; } .panel { box-shadow: none; border-color: #111827; } }
+
+    /* Mobile-optimized version */
+    .mobile-optimized main {
+      max-width: 760px;
+      padding: 12px;
+      padding-bottom: 92px;
+    }
+
+    .mobile-optimized header {
+      position: sticky;
+      top: 0;
+      padding: 10px 12px;
+    }
+
+    .mobile-optimized .header-inner {
+      gap: 10px;
+    }
+
+    .mobile-optimized .brand {
+      gap: 10px;
+    }
+
+    .mobile-optimized .logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      font-size: 20px;
+    }
+
+    .mobile-optimized h1 {
+      font-size: 20px;
+      letter-spacing: 0.13em;
+    }
+
+    .mobile-optimized .subtitle {
+      font-size: 9px;
+      letter-spacing: 0.15em;
+    }
+
+    .mobile-optimized .actions {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .mobile-optimized button,
+    .mobile-optimized .file-button {
+      min-height: 44px;
+      padding: 11px 12px;
+      border-radius: 14px;
+      font-size: 13px;
+      touch-action: manipulation;
+    }
+
+    .mobile-optimized .top-grid {
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      padding: 12px;
+      border-radius: 20px;
+      margin-bottom: 10px;
+    }
+
+    .mobile-optimized .top-grid label:nth-child(1),
+    .mobile-optimized .top-grid label:nth-child(2) {
+      grid-column: span 2;
+    }
+
+    .mobile-optimized .identity-bar {
+      max-width: none;
+      grid-template-columns: 1fr 110px;
+      padding: 10px;
+      gap: 10px;
+      border-radius: 18px;
+      margin-bottom: 10px;
+    }
+
+    .mobile-optimized .tabs {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 50;
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 4px;
+      margin: 0;
+      padding: 8px;
+      background: rgba(2, 6, 23, 0.96);
+      border-top: 2px solid var(--accent);
+      box-shadow: 0 -10px 25px rgba(15, 23, 42, 0.25);
+    }
+
+    .mobile-optimized .tab {
+      min-height: 48px;
+      padding: 8px 4px;
+      border-radius: 12px;
+      font-size: 9px;
+      letter-spacing: 0.06em;
+      line-height: 1.1;
+      background: #0f172a;
+      color: #cbd5e1;
+      border-color: #1e293b;
+    }
+
+    .mobile-optimized .tab.active {
+      background: var(--accent);
+      color: #001018;
+      border-color: var(--accent);
+    }
+
+    .mobile-optimized .ability-preview {
+      grid-template-columns: repeat(6, 1fr);
+      gap: 5px;
+      padding: 8px;
+      border-radius: 16px;
+      margin-bottom: 10px;
+      position: sticky;
+      top: 96px;
+      z-index: 8;
+    }
+
+    .mobile-optimized .preview-stat {
+      padding: 6px 3px;
+      border-radius: 12px;
+    }
+
+    .mobile-optimized .preview-stat-name {
+      font-size: 8px;
+      letter-spacing: 0.06em;
+    }
+
+    .mobile-optimized .preview-stat-score {
+      font-size: 15px;
+    }
+
+    .mobile-optimized .preview-stat-mod {
+      font-size: 12px;
+    }
+
+    .mobile-optimized .panel {
+      border-radius: 18px;
+      margin-bottom: 12px;
+    }
+
+    .mobile-optimized .panel-title {
+      padding: 11px 12px;
+      font-size: 12px;
+      letter-spacing: 0.12em;
+    }
+
+    .mobile-optimized .panel-body {
+      padding: 12px;
+    }
+
+    .mobile-optimized input,
+    .mobile-optimized select,
+    .mobile-optimized textarea {
+      min-height: 44px;
+      font-size: 16px;
+      border-radius: 14px;
+      padding: 11px;
+    }
+
+    .mobile-optimized textarea {
+      min-height: 120px;
+    }
+
+    .mobile-optimized .label-text {
+      font-size: 9px;
+      letter-spacing: 0.12em;
+    }
+
+    .mobile-optimized .ability-grid {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .mobile-optimized .ability-card {
+      border-radius: 16px;
+      padding: 10px;
+    }
+
+    .mobile-optimized .ability-card input {
+      font-size: 28px;
+      min-height: 40px;
+    }
+
+    .mobile-optimized .skills-grid {
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+    }
+
+    .mobile-optimized .check-row {
+      min-height: 44px;
+      padding: 8px;
+      margin-bottom: 0;
+      font-size: 12px;
+      border-radius: 12px;
+    }
+
+    .mobile-optimized .check-row span {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      min-width: 0;
+    }
+
+    .mobile-optimized .check-row input {
+      width: 18px;
+      min-height: 18px;
+      flex: 0 0 auto;
+    }
+
+    .mobile-optimized .small-grid,
+    .mobile-optimized .grid-2,
+    .mobile-optimized .level-grid,
+    .mobile-optimized .reserve-grid,
+    .mobile-optimized .ability-detail-grid,
+    .mobile-optimized .ability-header-grid,
+    .mobile-optimized .weapon-top-grid,
+    .mobile-optimized .device-top,
+    .mobile-optimized .device-picker,
+    .mobile-optimized .ability-picker,
+    .mobile-optimized .inventory-top,
+    .mobile-optimized .feature-top,
+    .mobile-optimized .character-detail-grid,
+    .mobile-optimized .credits-box,
+    .mobile-optimized .protection-grid,
+    .mobile-optimized .protection-rules {
+      grid-template-columns: 1fr;
+    }
+
+    .mobile-optimized .weapon-row,
+    .mobile-optimized .device-row,
+    .mobile-optimized .inventory-row,
+    .mobile-optimized .feature-row,
+    .mobile-optimized .ability-entry {
+      padding: 10px;
+      border-radius: 16px;
+    }
+
+    .mobile-optimized .delete-btn {
+      width: 100%;
+      min-height: 42px;
+    }
+
+    .mobile-optimized .add-btn {
+      width: 100%;
+      margin-top: 10px;
+    }
+
+    .mobile-optimized .character-art-box {
+      min-height: 180px;
+    }
+
+    .mobile-optimized .character-art-preview {
+      min-height: 150px;
+    }
+
+    .mobile-optimized .protection-ac-box .big-number {
+      font-size: 30px;
+    }
+
+    .mobile-optimized .credits-total span {
+      font-size: 28px;
+    }
+
+    @media (max-width: 420px) {
+      .mobile-optimized .top-grid,
+      .mobile-optimized .identity-bar,
+      .mobile-optimized .skills-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .mobile-optimized .top-grid label:nth-child(1),
+      .mobile-optimized .top-grid label:nth-child(2) {
+        grid-column: auto;
+      }
+
+      .mobile-optimized .tabs {
+        grid-template-columns: repeat(3, 1fr);
+      }
+
+      .mobile-optimized main {
+        padding-bottom: 150px;
+      }
+
+      .mobile-optimized .ability-preview {
+        position: static;
+      }
+    }
+
+  </style>
+</head>
+<body class="mobile-optimized">
+  <header>
+    <div class="header-inner">
+      <div class="brand"><div class="logo">✦</div><div><h1>Starbound</h1><div class="subtitle">Digital Character Sheet</div></div></div>
+      <div class="actions">
+        <button onclick="saveCharacter()">Export JSON</button>
+        <label class="file-button secondary">Import JSON<input id="importFile" type="file" accept="application/json" style="display:none" /></label>
+        <button class="secondary" onclick="window.print()">Print / Save PDF</button>
+        <button class="secondary" onclick="resetCharacter()">Reset</button>
+      </div>
+    </div>
+  </header>
+  <main>
+    <section class="top-grid">
+      <label><span class="label-text">Character Name</span><input id="characterName" /></label>
+      <label><span class="label-text">Player Name</span><input id="playerName" /></label>
+      <label><span class="label-text">Race</span><select id="race"></select></label>
+      <label><span class="label-text">Class</span><select id="className"></select></label>
+      <label><span class="label-text">Level</span><input id="level" type="number" /></label>
+      <label><span class="label-text">Experience</span><input id="experience" /></label>
+    </section>
+    <section class="identity-bar compact-identity">
+      <label><span class="label-text">Background</span><select id="background"></select></label>
+      <label><span class="label-text">Proficiency Bonus</span><input id="proficiencyBonus" type="number" /></label>
+    </section>
+    <nav class="tabs">
+      <button class="tab active" data-tab="core">Core</button><button class="tab" data-tab="combat">Combat</button><button class="tab" data-tab="abilities">Abilities</button><button class="tab" data-tab="devices">Devices</button><button class="tab" data-tab="inventory">Inventory</button><button class="tab" data-tab="notes">Notes</button>
+    </nav>
+    <section class="ability-preview" id="abilityPreview" aria-label="Ability score quick preview"></section>
+    <section id="core" class="tab-page active">
+      <div class="panel"><div class="panel"><div class="panel-title">Ability Scores</div><div class="panel-body ability-grid" id="abilityScores"></div></div><div class="panel"><div class="panel-title">Skills</div><div class="panel-body skills-grid" id="skills"></div></div></div>
+      <div class="panel"><div class="panel-title">Features & Talents</div><div class="panel-body">
+        <div id="featuresList" class="row-list"></div>
+        <button class="add-btn" onclick="addFeature()">+ Add Feature / Talent</button>
+      </div></div>
+      <div class="panel"><div class="panel-title">Character Details</div><div class="panel-body">
+        <div class="character-detail-grid">
+          <div class="character-art-box">
+            <span class="label-text">Character Art</span>
+            <div class="character-art-preview" id="characterArtPreview">No character art uploaded</div>
+            <label class="file-button secondary" style="color: var(--ink); border-color: var(--line); text-align:center;">
+              Upload Art
+              <input id="characterArtInput" type="file" accept="image/*" style="display:none" />
+            </label>
+            <button class="delete-btn" type="button" onclick="removeCharacterArt()">Remove Art</button>
+          </div>
+          <label><span class="label-text">Character Description</span><textarea id="characterDescription" placeholder="Appearance, personality snapshot, crew role, homeworld, reputation..."></textarea></label>
+        </div>
+      </div></div>
+    </section>
+    <section id="combat" class="tab-page">
+      <div class="panel"><div class="panel-title">Combat Stats</div><div class="panel-body small-grid"><label><span class="label-text">Defense / AC</span><input id="armorClass" type="number" /></label><label><span class="label-text">Initiative Bonus</span><input id="initiativeBonus" type="number" /></label><label><span class="label-text">Speed</span><input id="speed" type="number" /></label><label><span class="label-text">Max HP</span><input id="maxHp" type="number" /></label><label><span class="label-text">Current HP</span><input id="currentHp" type="number" /></label><label><span class="label-text">Temp HP</span><input id="tempHp" type="number" /></label><label><span class="label-text">Shield</span><input id="shield" type="number" /></label><label><span class="label-text">Recovery</span><input id="recovery" /></label><div class="stat-box" id="derivedStats"></div></div></div>
+      <div class="panel"><div class="panel-title">Weapons & Attacks</div><div class="panel-body"><div id="weapons" class="row-list"></div><button class="add-btn" onclick="addWeapon()">+ Add Weapon</button></div></div>
+      <div class="panel"><div class="panel-title">Protection</div><div class="panel-body">
+        <div class="protection-grid">
+          <label><span class="label-text">Protection Name</span><input id="protectionName" placeholder="Ex: Reinforced Spacer Jacket" /></label>
+          <label><span class="label-text">Protection Category</span>
+            <select id="protectionCategory">
+              <option value="">Choose category</option>
+              <option value="Light Defense">Light Defense</option>
+              <option value="Medium Defense">Medium Defense</option>
+              <option value="Heavy Defense">Heavy Defense</option>
+              <option value="Powered Defense">Powered Defense</option>
+            </select>
+          </label>
+          <label><span class="label-text">Properties</span><input id="protectionProperties" placeholder="Ex: Disadvantage on Stealth" /></label>
+          <label><span class="label-text">Notes</span><input id="protectionDefense" placeholder="Custom AC / bonus notes" /></label>
+        </div>
+
+        <div class="protection-rules">
+          <div class="protection-ac-box" id="protectionAcBox">Choose a protection category</div>
+          <div class="protection-detail-box" id="protectionDetails">Protection category rules and examples will appear here.</div>
+        </div>
+
+        <button class="add-btn" type="button" onclick="applyProtectionAc()">Apply Calculated AC to Defense / AC</button>
+
+        <label class="protection-notes"><span class="label-text">Protection Description / Notes</span><textarea id="protectionDescription" placeholder="Armor traits, penalties, upgrades, shield rules, special effects, device interaction..."></textarea></label>
+      </div></div>
+    </section>
+    <section id="abilities" class="tab-page">
+      <div class="panel"><div class="panel-title">Ability Power & Power Reserve</div><div class="panel-body"><div class="small-grid"><div class="stat-box" id="abilityDc"></div><div class="stat-box" id="abilityAttack"></div><label><span class="label-text">Power Source</span><input id="powerSource" /></label></div><div class="reserve-grid" id="powerReserve"></div></div></div>
+      <div class="panel"><div class="panel-title">Add Ability From List</div><div class="panel-body">
+        <div class="ability-picker">
+          <label><span class="label-text">Ability</span><select id="abilityTemplateSelect"></select></label>
+          <button class="add-btn" type="button" onclick="addSelectedAbility()">+ Add Selected Ability</button>
+        </div>
+      </div></div>
+      <div class="level-grid" id="abilityLevels"></div>
+    </section>
+    <section id="devices" class="tab-page">
+      <div class="panel"><div class="panel-title">Devices</div><div class="panel-body">
+        <div class="device-picker">
+          <label><span class="label-text">Add Device From List</span><select id="deviceTemplateSelect"></select></label>
+          <button class="add-btn" type="button" onclick="addSelectedDevice()">+ Add Selected Device</button>
+        </div>
+        <div id="devicesList" class="row-list"></div>
+        <button class="add-btn" onclick="addDevice()">+ Add Blank Device</button>
+      </div></div>
+    </section>
+    <section id="inventory" class="tab-page">
+      <div class="panel"><div class="panel-title">Inventory</div><div class="panel-body">
+        <div class="credits-box">
+          <label><span class="label-text">Credits</span><input id="credits" type="number" min="0" /></label>
+          <div class="credits-total">Available Credits<span id="creditsDisplay">0</span></div>
+        </div>
+        <div id="inventoryList" class="row-list"></div>
+        <button class="add-btn" onclick="addInventoryItem()">+ Add Item</button>
+      </div></div>
+    </section>
+    <section id="notes" class="tab-page">
+      <div class="panel"><div class="panel-title">Traits / Ideals / Bonds / Flaws</div><div class="panel-body"><textarea id="traits" placeholder="Personality traits, ideals, bonds, flaws, crew ties..."></textarea></div></div>
+      <div class="panel"><div class="panel-title">Campaign Notes</div><div class="panel-body"><textarea id="notesField" placeholder="Crew notes, goals, contacts, planets, quests..."></textarea></div></div>
+    </section>
+    <div class="footer-note">Simple local webpage. Your character is saved in this browser automatically and can be exported as a JSON file.</div>
+  </main>
+  <script>
+    const races = ["Terran", "Chromari", "Synthetic", "Virex", "Brutor", "Spilkin", "Kyrrim", "Mycoren", "Hybrid"];
+    const classes = ["Captain", "Cyber Knight", "Engineer", "Gunslinger", "Starblade", "Saboteur", "Technomancer", "Void Dancer", "Xeno Adept"];
+    const backgrounds = ["Scavenger", "Corporate Operative", "Frontier Colonist", "Mercenary", "Smuggler", "Researcher", "Pirate", "Bounty Hunter", "Drifter"];
+    const deviceTemplates = [
+      { name: 'Protection Module', type: 'Passive', effect: 'You gain a +1 bonus to AC when not wearing Protective equipment.' },
+      { name: 'Targeting Suite', type: 'Passive', effect: 'You gain a +1 bonus to attack rolls.' },
+      { name: 'Reactive Plating', type: 'Activated (Reaction)', effect: 'When you are hit by an attack, you may use your reaction to reduce the damage by 1d6 + your proficiency bonus.\n\nYou may use this feature twice per long rest.' },
+      { name: 'Overcharge Module', type: 'Activated (Bonus Action)', effect: 'As a bonus action, your next successful attack before the end of your turn deals an additional 1d8 damage.\n\nThis damage is the same type as the original attack.\n\nOnce used, this Device cannot be used again until you complete a short or long rest.' },
+      { name: 'Mobility Jets', type: 'Activated (Bonus Action)', effect: 'As a bonus action, you may move up to 15 feet without provoking opportunity attacks.\n\nYou may use this feature twice per long rest.' },
+      { name: 'Stabilizer Rig', type: 'Passive', effect: 'You have advantage on saving throws against being knocked prone or forcibly moved against your will.' },
+      { name: 'Vital Surge Injector', type: 'Activated (Bonus Action)', effect: 'As a bonus action, you gain temporary hit points equal to twice your level.\n\nOnce used, this Device cannot be used again until you complete a long rest.' },
+      { name: 'Recovery Loop', type: 'Passive', effect: 'When you expend hit dice during a short rest, you can choose to take maximum healing instead of rolling the die.' },
+      { name: 'Breach Analyzer', type: 'Passive', effect: 'Choose one damage type when you integrate this Device. Your weapon attacks ignore resistance to that damage type.\n\nThe chosen damage type may be changed when you complete a long rest.' },
+      { name: 'Adaptive Filter', type: 'Passive', effect: 'You gain advantage on saving throws against chemical effects, as well as resistance to Chemical damage.' },
+      { name: 'Cloaking', type: 'Activated (Bonus Action)', effect: 'As a bonus action, you become lightly obscured until the start of your next turn. Attack rolls against you are made with disadvantage until that time.\n\nOnce used, this Device cannot be used again until you complete a short or long rest.' },
+      { name: 'Holo-Emitter', type: 'Activated (Action)', effect: 'As an action, you project a visual illusion within a 10-foot cube that lasts for up to 1 minute. The illusion is silent and ends if physically interacted with.\n\nOnce used, this Device cannot be used again until you complete a short or long rest.' },
+      { name: 'Suppression Field', type: 'Activated (Action)', effect: 'As an action, you create a 10-foot-radius zone centered on yourself that lasts for 1 minute. The area is difficult terrain for hostile creatures.\n\nOnce used, this Device cannot be used again until you complete a long rest.' },
+      { name: 'Capacitor Reserve', type: 'Conditional', effect: 'Once per long rest, when you use a Level 1 Ability, you may immediately use it again without expending a Reserve Slot.' },
+      { name: 'Species Amplifier', type: 'Passive', effect: 'Choose one racial trait you possess that has limited uses per long rest. That trait gains one additional use per long rest.' },
+      { name: 'Tactical Scanner', type: 'Activated (Bonus Action)', effect: 'As a bonus action, you scan one creature you can see within 60 feet. Until the end of your next turn, attack rolls made against that creature have advantage.\n\nOnce used, this Device cannot be used again until you complete a long rest.' },
+      { name: 'Grav-Anchor Field', type: 'Activated (Reaction)', effect: 'When a creature within 5 feet of you attempts to move away, you may use your reaction to reduce its speed to 0 until the end of its turn.\n\nOnce used, this Device cannot be used again until you complete a short or long rest.' },
+      { name: 'Emergency Reboot Module', type: 'Conditional', effect: 'When you are reduced to 0 hit points but not killed outright, you may drop to 1 hit point instead.\n\nOnce this Device activates, it cannot do so again until you complete a long rest.' }
+    ];
+    const abilityTemplates = [
+      {
+            "level": 0,
+            "name": "Flick",
+            "discipline": "Force",
+            "useTime": "Bonus Action",
+            "range": "30 feet",
+            "target": "One unattended object of Medium size or smaller, or an unsecured loose item held by a creature",
+            "duration": "Instantaneous",
+            "description": "You deliver a sharp impulse to a nearby object, causing it to fly up to 10 feet in a direction of your choosing. If the object was held by a creature, that creature must succeed on a Strength saving throw against your Ability Save DC or drop the object."
+      },
+      {
+            "level": 0,
+            "name": "Grav-Wave",
+            "discipline": "Force",
+            "useTime": "Action",
+            "range": "15 feet cone",
+            "target": "All creatures in a 15-foot cone",
+            "duration": "Instantaneous",
+            "description": "You create a brief directional surge of gravitational pressure. Each creature must succeed on a Strength saving throw against your Ability Save DC or be pushed 5 feet and knocked prone if there is unoccupied space."
+      },
+      {
+            "level": 0,
+            "name": "Telekinetic Grasp",
+            "discipline": "Force",
+            "useTime": "Bonus Action",
+            "range": "25 feet",
+            "target": "Small or light objects, or a held object",
+            "duration": "Instantaneous / held as needed each round",
+            "description": "You mentally snatch a small or light object within range and hold it in an invisible telekinetic grip. You can retrieve, move, stabilize, pull a lever, or hold something securely while you act."
+      },
+      {
+            "level": 0,
+            "name": "Pulse Jab",
+            "discipline": "Force",
+            "useTime": "Action",
+            "range": "Melee (5 ft)",
+            "target": "One creature",
+            "duration": "Instantaneous",
+            "description": "Make a melee ability attack. On a hit, the target takes 1d6 + ability modifier force damage and has disadvantage on its next attack. This counts as an unarmed strike for targeting and interactions."
+      },
+      {
+            "level": 0,
+            "name": "Anchor",
+            "discipline": "Force",
+            "useTime": "Action",
+            "range": "Self (10-ft radius)",
+            "target": "Self and space within 10 feet",
+            "duration": "Concentration, up to 1 minute",
+            "description": "You intensify gravity around yourself. Creatures within the radius must make a Strength saving throw or move at half speed and cannot jump or leap. Small flying or levitating drones and objects drop to the ground."
+      },
+      {
+            "level": 0,
+            "name": "Brace",
+            "discipline": "Force",
+            "useTime": "Bonus Action",
+            "range": "Touch",
+            "target": "One willing creature or held object",
+            "duration": "1 minute",
+            "description": "You create a steady telekinetic force field. The subject gains advantage on Strength or Dexterity saving throws/checks to resist being shoved, pulled, knocked prone, or disarmed."
+      },
+      {
+            "level": 0,
+            "name": "Spark",
+            "discipline": "Energy",
+            "useTime": "Action",
+            "range": "60 feet",
+            "target": "One creature or object",
+            "duration": "Instantaneous",
+            "description": "Make a ranged ability attack. On a hit, the target takes 1d8 lightning damage. If the target is wearing metal armor or is mechanical, you have advantage on the attack roll."
+      },
+      {
+            "level": 0,
+            "name": "Flare",
+            "discipline": "Energy",
+            "useTime": "Action",
+            "range": "30 feet",
+            "target": "One creature",
+            "duration": "Instantaneous",
+            "description": "Make a ranged ability attack. On a hit, the target takes 1d6 fire damage and cannot benefit from invisibility or stealth effects until the start of your next turn."
+      },
+      {
+            "level": 0,
+            "name": "Arc Touch",
+            "discipline": "Energy",
+            "useTime": "Action",
+            "range": "Melee (5 ft)",
+            "target": "One creature",
+            "duration": "Instantaneous",
+            "description": "Make a melee ability attack. On a hit, the target takes 1d8 lightning damage and cannot take reactions until the start of its next turn."
+      },
+      {
+            "level": 0,
+            "name": "Hard-Light Construct",
+            "discipline": "Energy",
+            "useTime": "Bonus Action",
+            "range": "Self or 10 feet",
+            "target": "One small hard-light object",
+            "duration": "1 minute",
+            "description": "You create a simple hard-light object no larger than a 3-foot cube. It is solid but fragile (AC 10, 5 HP), emits dim light in a 5-foot radius, and disappears if destroyed or when the duration ends."
+      },
+      {
+            "level": 0,
+            "name": "Radiant Ping",
+            "discipline": "Energy",
+            "useTime": "Bonus Action",
+            "range": "40 feet",
+            "target": "One creature or object",
+            "duration": "1 round",
+            "description": "You mark a target with radiant energy. Until the start of your next turn, the target sheds dim light, cannot benefit from invisibility, and the next attack made against it has advantage."
+      },
+      {
+            "level": 0,
+            "name": "Overcharge",
+            "discipline": "Energy",
+            "useTime": "Bonus Action",
+            "range": "Touch",
+            "target": "One willing creature or held energy-based device",
+            "duration": "Until end of target’s next turn",
+            "description": "The target gains bonus damage on its next weapon attack, ability attack, or energy-based effect before the end of its next turn. The bonus equals 2 times your ability modifier and does not stack with itself."
+      },
+      {
+            "level": 0,
+            "name": "Quick Hack",
+            "discipline": "Tech",
+            "useTime": "Bonus Action",
+            "range": "30 feet",
+            "target": "One electronic device, construct, or technological object",
+            "duration": "Instantaneous",
+            "description": "Perform a surface-level hack: open/close a non-secured door, disable/enable simple functions for 1 round, or impose disadvantage on a construct’s next attack roll. Cannot bypass high-security systems or core protections."
+      },
+      {
+            "level": 0,
+            "name": "Signal Pulse",
+            "discipline": "Tech",
+            "useTime": "Action",
+            "range": "60 feet",
+            "target": "One creature, drone, or device",
+            "duration": "1 round",
+            "description": "Emit a directed electromagnetic pulse. On a hit, the target takes 1d6 lightning damage. If mechanical or cybernetic, it also has disadvantage on its next saving throw before the end of its next turn."
+      },
+      {
+            "level": 0,
+            "name": "Deploy Micro-Drone",
+            "discipline": "Tech",
+            "useTime": "Action",
+            "range": "10 feet deployment / 30-foot control radius",
+            "target": "One micro-drone",
+            "duration": "Concentration, up to 10 minutes",
+            "description": "Deploy a hovering micro-drone with basic sensors. You can see and hear through it as a bonus action. It can illuminate, relay signals, or perform simple interactions. AC 12, 1 HP."
+      },
+      {
+            "level": 0,
+            "name": "System Ping",
+            "discipline": "Tech",
+            "useTime": "Bonus Action",
+            "range": "60 feet",
+            "target": "One area or device",
+            "duration": "Instantaneous",
+            "description": "Send a diagnostic pulse that reveals active electronics, power sources, and digital signals. You learn general location/status/purpose of hidden cameras, drones, security nodes, or powered devices within range."
+      },
+      {
+            "level": 0,
+            "name": "Combat Protocol",
+            "discipline": "Tech",
+            "useTime": "Bonus Action",
+            "range": "30 feet",
+            "target": "One willing creature",
+            "duration": "Until start of your next turn",
+            "description": "Upload a short combat routine. The target gains a bonus to attack rolls on its next attack before the duration ends equal to your ability modifier. This effect does not stack with itself."
+      },
+      {
+            "level": 0,
+            "name": "Patch Job",
+            "discipline": "Tech",
+            "useTime": "Action",
+            "range": "Touch",
+            "target": "One construct, drone, or technological device",
+            "duration": "Instantaneous",
+            "description": "Perform a rapid field repair, restoring 1d6 hit points or repairing minor structural damage. No effect on biological creatures and cannot restore a destroyed device."
+      },
+      {
+            "level": 0,
+            "name": "Quick Stitch",
+            "discipline": "Bio",
+            "useTime": "Action",
+            "range": "Touch",
+            "target": "One conscious creature",
+            "duration": "Instantaneous",
+            "description": "You rapidly close minor wounds. The target regains 1d6 hit points. A creature can only benefit from this ability once per round."
+      },
+      {
+            "level": 0,
+            "name": "Toxic Splash",
+            "discipline": "Bio",
+            "useTime": "Action",
+            "range": "10 feet",
+            "target": "One creature",
+            "duration": "Instantaneous",
+            "description": "Make a ranged ability attack. On a hit, the target takes 1d8 poison damage. This damage ignores resistance from non-magical armor or natural plating."
+      },
+      {
+            "level": 0,
+            "name": "Adaptive Hide",
+            "discipline": "Bio",
+            "useTime": "Bonus Action",
+            "range": "Self",
+            "target": "Self",
+            "duration": "Until start of your next turn",
+            "description": "Your skin or armor briefly mutates and hardens. You gain a +1 bonus to AC until the start of your next turn."
+      },
+      {
+            "level": 0,
+            "name": "Parasitic Lash",
+            "discipline": "Bio",
+            "useTime": "Action",
+            "range": "15 feet",
+            "target": "One creature",
+            "duration": "Instantaneous",
+            "description": "Make a melee ability attack with a tendril, bio-whip, or filament. On a hit, the target takes 1d6 slashing damage and you may pull it up to 5 feet closer."
+      },
+      {
+            "level": 0,
+            "name": "Metabolic Surge",
+            "discipline": "Bio",
+            "useTime": "Bonus Action",
+            "range": "Self",
+            "target": "Self",
+            "duration": "Until end of your turn",
+            "description": "You gain +10 feet of movement this turn and advantage on your next Strength or Dexterity ability check made before the end of the turn."
+      },
+      {
+            "level": 0,
+            "name": "Stabilize",
+            "discipline": "Bio",
+            "useTime": "Action",
+            "range": "Touch",
+            "target": "One creature at 0 hit points",
+            "duration": "Instantaneous",
+            "description": "The target becomes stable and does not need to make death saving throws, but does not regain hit points."
+      },
+      {
+            "level": 0,
+            "name": "Psionic Nudge",
+            "discipline": "Mind",
+            "useTime": "Bonus Action",
+            "range": "30 feet",
+            "target": "One creature",
+            "duration": "Instantaneous",
+            "description": "The target must succeed on an Intelligence saving throw or be pushed 5 feet in a direction of your choice. This movement does not provoke opportunity attacks."
+      },
+      {
+            "level": 0,
+            "name": "Mental Jolt",
+            "discipline": "Mind",
+            "useTime": "Action",
+            "range": "30 feet",
+            "target": "One creature",
+            "duration": "Instantaneous",
+            "description": "Make a ranged discipline attack. On a hit, the target takes 1d6 psychic damage."
+      },
+      {
+            "level": 0,
+            "name": "Whisper",
+            "discipline": "Mind",
+            "useTime": "Action",
+            "range": "60 feet",
+            "target": "One creature",
+            "duration": "Concentration, up to 1 minute",
+            "description": "The target must make a Wisdom saving throw or have disadvantage on its next attack roll or ability check before the end of its next turn. Only one effect from this ability can be active on a creature at a time."
+      },
+      {
+            "level": 0,
+            "name": "Flicker",
+            "discipline": "Mind",
+            "useTime": "Bonus Action",
+            "range": "30 feet",
+            "target": "One object or 5-foot cube",
+            "duration": "1 round",
+            "description": "Create a fleeting psychic illusion over a small object or area. It can obscure, distract, or mislead, causing disadvantage on Wisdom (Perception) checks to notice the target until the start of your next turn."
+      },
+      {
+            "level": 0,
+            "name": "Fear Spike",
+            "discipline": "Mind",
+            "useTime": "Action",
+            "range": "20 feet",
+            "target": "One creature",
+            "duration": "Instantaneous",
+            "description": "The target must succeed on a Wisdom saving throw or be frightened until the start of its next turn. Creatures immune to frightened are unaffected."
+      },
+      {
+            "level": 0,
+            "name": "Cognitive Boost",
+            "discipline": "Mind",
+            "useTime": "Bonus Action",
+            "range": "Touch",
+            "target": "One willing creature",
+            "duration": "1 round",
+            "description": "The target gains a bonus to Intelligence, Wisdom, or Charisma checks until the start of its next turn equal to your ability modifier. Does not stack with itself."
+      },
+      {
+            "level": 0,
+            "name": "Blink Touch",
+            "discipline": "Field",
+            "useTime": "Bonus Action",
+            "range": "Self",
+            "target": "Self",
+            "duration": "Instantaneous",
+            "description": "Teleport up to 10 feet to an unoccupied space you can see. You can move through barriers up to 1 foot thick. This counts as movement and does not provoke opportunity attacks."
+      },
+      {
+            "level": 0,
+            "name": "Temporal Warp",
+            "discipline": "Field",
+            "useTime": "Action",
+            "range": "15 feet",
+            "target": "One creature",
+            "duration": "Instantaneous",
+            "description": "The target must succeed on a Dexterity saving throw or be pushed 5 feet and have its speed reduced by 10 feet until the start of its next turn."
+      },
+      {
+            "level": 0,
+            "name": "Chronal Tap",
+            "discipline": "Field",
+            "useTime": "Action",
+            "range": "30 feet",
+            "target": "One creature",
+            "duration": "Instantaneous",
+            "description": "Make a ranged discipline attack. On a hit, the target takes 1d6 force damage and loses its next reaction."
+      },
+      {
+            "level": 0,
+            "name": "Phase Glimmer",
+            "discipline": "Field",
+            "useTime": "Bonus Action",
+            "range": "Self (5-ft radius)",
+            "target": "Self",
+            "duration": "1 round",
+            "description": "Until the start of your next turn, you gain advantage on Dexterity saving throws and cannot be grappled or restrained."
+      },
+      {
+            "level": 0,
+            "name": "Temporal Echo",
+            "discipline": "Field",
+            "useTime": "Bonus Action",
+            "range": "Self",
+            "target": "Self",
+            "duration": "1 round",
+            "description": "The next simple action you take this turn (attack, skill check, or movement) can be repeated once immediately."
+      },
+      {
+            "level": 0,
+            "name": "Spatial Tether",
+            "discipline": "Field",
+            "useTime": "Action",
+            "range": "30 feet",
+            "target": "One creature or object",
+            "duration": "1 round",
+            "description": "The target must succeed on a Strength saving throw or be unable to move more than 5 feet until the start of your next turn. This does not prevent actions other than movement."
+      },
+      {
+            "level": 1,
+            "name": "Force Slam",
+            "discipline": "Force",
+            "useTime": "Action",
+            "range": "30 feet",
+            "target": "One creature",
+            "duration": "Instantaneous",
+            "description": "The target makes a Strength saving throw. On a failure, it takes 3d8 force damage and is knocked prone. On a success, it takes half damage and is not knocked prone."
+      },
+      {
+            "level": 1,
+            "name": "Repulsion Field",
+            "discipline": "Force",
+            "useTime": "Reaction when hit by melee attack",
+            "range": "Self (10-ft radius)",
+            "target": "Triggering attacker",
+            "duration": "Instantaneous",
+            "description": "Reduce the triggering attack’s damage by 1d10 + ability modifier. The attacker must succeed on a Strength saving throw or be pushed 10 feet away and knocked prone."
+      },
+      {
+            "level": 1,
+            "name": "Gravity Snare",
+            "discipline": "Force",
+            "useTime": "Action",
+            "range": "40 feet",
+            "target": "One creature",
+            "duration": "Concentration, up to 1 minute",
+            "description": "The target must succeed on a Strength saving throw or have speed reduced to 0 and suffer disadvantage on Strength and Dexterity checks. It repeats the save at the end of each turn."
+      },
+      {
+            "level": 1,
+            "name": "Kinetic Throw",
+            "discipline": "Force",
+            "useTime": "Action",
+            "range": "30 feet",
+            "target": "One creature or object",
+            "duration": "Instantaneous",
+            "description": "A creature must succeed on a Strength saving throw or be thrown up to 20 feet, taking 2d8 force damage and falling prone. Objects thrown at creatures deal the same damage on impact."
+      },
+      {
+            "level": 1,
+            "name": "Deflection Matrix",
+            "discipline": "Force",
+            "useTime": "Bonus Action",
+            "range": "Self",
+            "target": "Self",
+            "duration": "1 round",
+            "description": "Until the start of your next turn, you gain +2 AC and ranged weapon attacks against you have disadvantage."
+      },
+      {
+            "level": 1,
+            "name": "Localized Singularity",
+            "discipline": "Force",
+            "useTime": "Action",
+            "range": "30 feet",
+            "target": "Point in space (10-ft radius)",
+            "duration": "1 round",
+            "description": "Creatures in the area must make a Strength saving throw or be pulled 10 feet toward the center and take 2d6 force damage. The area is difficult terrain until the start of your next turn."
+      },
+      {
+            "level": 1,
+            "name": "Plasma Bolt",
+            "discipline": "Energy",
+            "useTime": "Action",
+            "range": "90 feet",
+            "target": "One creature",
+            "duration": "Instantaneous",
+            "description": "Make a ranged ability attack. On a hit, the target takes 3d4 fire damage. This attack ignores half cover."
+      },
+      {
+            "level": 1,
+            "name": "Arc Burst",
+            "discipline": "Energy",
+            "useTime": "Action",
+            "range": "20 feet",
+            "target": "All creatures in a 10-ft radius sphere",
+            "duration": "Instantaneous",
+            "description": "Creatures in the area make a Dexterity saving throw. On a failure, they take 2d6 lightning damage; on a success, half damage. Metal-armored or metal creatures have disadvantage."
+      },
+      {
+            "level": 1,
+            "name": "Overload Ray",
+            "discipline": "Energy",
+            "useTime": "Action",
+            "range": "60 feet",
+            "target": "One creature or construct",
+            "duration": "Instantaneous",
+            "description": "Make a ranged ability attack. On a hit, the target takes 2d10 radiant or lightning damage and cannot take reactions until the end of its next turn."
+      },
+      {
+            "level": 1,
+            "name": "Thermal Surge",
+            "discipline": "Energy",
+            "useTime": "Bonus Action",
+            "range": "Self",
+            "target": "Self",
+            "duration": "1 round",
+            "description": "Until the start of your next turn, your energy-based attacks deal +1d6 damage and you gain resistance to fire and lightning damage."
+      },
+      {
+            "level": 1,
+            "name": "Hard-Light Barrier",
+            "discipline": "Energy",
+            "useTime": "Reaction when hit",
+            "range": "10 feet",
+            "target": "One creature",
+            "duration": "1 round",
+            "description": "Project a hard-light shield. The triggering attack’s damage is reduced by 2d8, and the target gains +2 AC until the start of its next turn."
+      },
+      {
+            "level": 1,
+            "name": "Ion Snap",
+            "discipline": "Energy",
+            "useTime": "Action",
+            "range": "30 feet",
+            "target": "Up to two creatures within 10 ft of each other",
+            "duration": "Instantaneous",
+            "description": "Make a ranged ability attack against each target. On a hit, a target takes 2d8 lightning damage. If both attacks hit, one target of your choice is knocked prone."
+      },
+      {
+            "level": 1,
+            "name": "System Lock",
+            "discipline": "Tech",
+            "useTime": "Action",
+            "range": "40 feet",
+            "target": "One creature, construct, or device",
+            "duration": "1 round",
+            "description": "The target must succeed on a Constitution saving throw or be stunned until the start of its next turn. Constructs and heavily cybernetic targets have disadvantage."
+      },
+      {
+            "level": 1,
+            "name": "Disruption Field",
+            "discipline": "Tech",
+            "useTime": "Action",
+            "range": "30 feet",
+            "target": "Point in space (10-ft radius)",
+            "duration": "1 round",
+            "description": "Creatures inside have disadvantage on ranged attack rolls. A creature attempting to use an ability inside must succeed on a Constitution saving throw or the ability is wasted."
+      },
+      {
+            "level": 1,
+            "name": "Countermeasure Upload",
+            "discipline": "Tech",
+            "useTime": "Reaction when creature uses ability",
+            "range": "60 feet",
+            "target": "One creature",
+            "duration": "Instantaneous",
+            "description": "Inject counter-code into an active system. The triggering ability has no effect if the target fails an Intelligence saving throw. On a success, the ability functions normally."
+      },
+      {
+            "level": 1,
+            "name": "Swarm",
+            "discipline": "Tech",
+            "useTime": "Action",
+            "range": "Self (20-ft radius)",
+            "target": "All hostile creatures in range",
+            "duration": "1 round",
+            "description": "Hostile creatures make a Dexterity saving throw or take 2d8 slashing damage and have speed reduced by 10 feet until the start of your next turn. On success, half damage and no speed reduction."
+      },
+      {
+            "level": 1,
+            "name": "Tactical Overlay",
+            "discipline": "Tech",
+            "useTime": "Bonus Action",
+            "range": "30 feet",
+            "target": "Up to three willing creatures",
+            "duration": "1 round",
+            "description": "Affected creatures gain advantage on their first attack roll, and opportunity attacks against them are made with disadvantage until the start of your next turn."
+      },
+      {
+            "level": 1,
+            "name": "Override",
+            "discipline": "Tech",
+            "useTime": "Action",
+            "range": "30 feet",
+            "target": "One construct or technological creature",
+            "duration": "Concentration, up to 1 minute",
+            "description": "The target must succeed on a Wisdom saving throw or be charmed by you. While charmed, it cannot attack you and follows simple commands. It repeats the save at the end of each turn."
+      },
+      {
+            "level": 1,
+            "name": "Rapid Regeneration",
+            "discipline": "Bio",
+            "useTime": "Action",
+            "range": "Touch",
+            "target": "One living creature",
+            "duration": "Concentration, 1 minute",
+            "description": "The target immediately regains 2d8 hit points and regains 1d6 hit points at the start of each of its turns. Ends early if the target drops to 0 hit points."
+      },
+      {
+            "level": 1,
+            "name": "Neurotoxin Burst",
+            "discipline": "Bio",
+            "useTime": "Action",
+            "range": "30 feet",
+            "target": "One creature",
+            "duration": "1 round",
+            "description": "The target makes a Constitution saving throw. On failure, it takes 3d8 poison damage and is poisoned until the end of its next turn. On success, half damage and not poisoned."
+      },
+      {
+            "level": 1,
+            "name": "Chitin Surge",
+            "discipline": "Bio",
+            "useTime": "Action",
+            "range": "Self",
+            "target": "Self",
+            "duration": "1 minute",
+            "description": "Gain temporary hit points equal to 2d8 + ability modifier. While these temporary hit points remain, you have resistance to non-energy weapon damage."
+      },
+      {
+            "level": 1,
+            "name": "Constriction Tendrils",
+            "discipline": "Bio",
+            "useTime": "Action",
+            "range": "20 feet",
+            "target": "One creature",
+            "duration": "Concentration, up to 1 minute",
+            "description": "The target must succeed on a Strength saving throw or become restrained. While restrained, it takes 1d6 bludgeoning damage at the start of each turn and repeats the save at the end of each turn."
+      },
+      {
+            "level": 1,
+            "name": "Adrenal Overdrive",
+            "discipline": "Bio",
+            "useTime": "Bonus Action",
+            "range": "Touch",
+            "target": "One willing creature",
+            "duration": "1 round",
+            "description": "Until the start of your next turn, the target gains advantage on attack rolls and speed increases by 15 feet. When it ends, the target cannot take reactions until the end of its next turn."
+      },
+      {
+            "level": 1,
+            "name": "Spore Cloud",
+            "discipline": "Bio",
+            "useTime": "Action",
+            "range": "30 feet",
+            "target": "Point in space (10-ft radius)",
+            "duration": "1 round",
+            "description": "Creatures in the area make a Constitution saving throw or take 2d10 poison damage and have disadvantage on Constitution saving throws until the start of your next turn. On success, half damage only."
+      },
+      {
+            "level": 1,
+            "name": "Psy-Lance",
+            "discipline": "Mind",
+            "useTime": "Action",
+            "range": "60 feet",
+            "target": "One creature",
+            "duration": "Instantaneous",
+            "description": "Make a ranged ability attack. On a hit, the target takes 3d6 psychic damage and cannot take reactions until the start of its next turn."
+      },
+      {
+            "level": 1,
+            "name": "Veil",
+            "discipline": "Mind",
+            "useTime": "Action",
+            "range": "30 feet",
+            "target": "Point in space (15-ft cube)",
+            "duration": "Concentration, up to 1 minute",
+            "description": "Creatures of your choice that enter or start their turn in the area must succeed on a Wisdom saving throw or have disadvantage on attack rolls and Wisdom (Perception) checks until the start of their next turn."
+      },
+      {
+            "level": 1,
+            "name": "Nerve Snare",
+            "discipline": "Mind",
+            "useTime": "Action",
+            "range": "40 feet",
+            "target": "One creature",
+            "duration": "Concentration, up to 1 minute",
+            "description": "The target must succeed on an Intelligence saving throw or become restrained by psychic force. It may repeat the saving throw at the end of each of its turns."
+      },
+      {
+            "level": 1,
+            "name": "Amygdala Hijack",
+            "discipline": "Mind",
+            "useTime": "Action",
+            "range": "30 feet",
+            "target": "One creature",
+            "duration": "1 round",
+            "description": "The target must succeed on a Wisdom saving throw or become charmed or frightened (your choice) until the start of your next turn. Once affected, it is immune to this ability from you until the end of a short rest."
+      },
+      {
+            "level": 1,
+            "name": "Cognition Surge",
+            "discipline": "Mind",
+            "useTime": "Bonus Action",
+            "range": "30 feet",
+            "target": "Up to two willing creatures",
+            "duration": "1 round",
+            "description": "Affected creatures gain advantage on Intelligence, Wisdom, and Charisma saving throws and add your ability modifier to their next attack roll until the start of your next turn."
+      },
+      {
+            "level": 1,
+            "name": "Neural Collapse",
+            "discipline": "Mind",
+            "useTime": "Reaction",
+            "range": "60 feet",
+            "target": "One creature",
+            "duration": "Instantaneous",
+            "description": "When a creature makes an attack roll or uses an ability, it must succeed on an Intelligence saving throw or the triggering attack is made with disadvantage, or the triggering ability fails and is wasted."
+      },
+      {
+            "level": 1,
+            "name": "Gravity Well",
+            "discipline": "Field",
+            "useTime": "Action",
+            "range": "60 feet",
+            "target": "Point in space",
+            "duration": "Concentration, up to 1 minute",
+            "description": "Create a 15-foot radius zone of dense gravity. The area is difficult terrain. A creature entering or starting there must succeed on a Strength save or be pulled 5 feet toward the center and have speed become 0."
+      },
+      {
+            "level": 1,
+            "name": "Shift",
+            "discipline": "Field",
+            "useTime": "Reaction",
+            "range": "Self",
+            "target": "Self",
+            "duration": "Instantaneous",
+            "description": "When targeted by an attack, the triggering attack is made with disadvantage. If it misses, you may teleport up to 15 feet to an unoccupied space you can see."
+      },
+      {
+            "level": 1,
+            "name": "Temporal Dilution",
+            "discipline": "Field",
+            "useTime": "Action",
+            "range": "40 feet",
+            "target": "Up to two creatures within 15 ft of each other",
+            "duration": "1 round",
+            "description": "Each target must succeed on a Dexterity saving throw or have speed halved, cannot take reactions, and makes its next attack roll with disadvantage until the start of your next turn."
+      },
+      {
+            "level": 1,
+            "name": "Inertia Shell",
+            "discipline": "Field",
+            "useTime": "Bonus Action",
+            "range": "30 feet",
+            "target": "One willing creature",
+            "duration": "1 minute",
+            "description": "The target gains temporary hit points equal to 2d8 + your ability modifier and has advantage on saves against being shoved, knocked prone, or forcibly moved."
+      },
+      {
+            "level": 1,
+            "name": "Warp",
+            "discipline": "Field",
+            "useTime": "Bonus Action",
+            "range": "30 feet",
+            "target": "Self or one willing creature",
+            "duration": "Instantaneous",
+            "description": "The target teleports to an unoccupied space it can see within range. If the target is unwilling, it must succeed on a Charisma saving throw to be moved."
+      },
+      {
+            "level": 1,
+            "name": "Rebounding Rift",
+            "discipline": "Field",
+            "useTime": "Action",
+            "range": "30 feet",
+            "target": "Point in space (10-ft radius)",
+            "duration": "Instantaneous",
+            "description": "Creatures in the area make a Strength saving throw. On failure, they take 3d6 force damage and are knocked prone. On success, half damage and remain standing."
+      },
+      {
+            "level": 2,
+            "name": "Vector Collapse",
+            "discipline": "Force",
+            "useTime": "Action",
+            "range": "60 feet",
+            "target": "Point in space",
+            "duration": "Instantaneous",
+            "description": "Creatures of your choice in a 20-foot radius make a Strength saving throw. On failure, a creature takes 4d8 force damage and is pulled up to 15 feet in a random direction. On success, half damage and no movement."
+      },
+      {
+            "level": 2,
+            "name": "Exponential Density Increase",
+            "discipline": "Force",
+            "useTime": "Action",
+            "range": "50 feet",
+            "target": "One creature",
+            "duration": "Concentration, up to 1 minute",
+            "description": "The target must succeed on a Strength saving throw or become restrained and lifted 10 feet into the air. While restrained, it takes 2d6 force damage at the start of each turn and repeats the save at the end of each turn."
+      },
+      {
+            "level": 2,
+            "name": "Meteoric Spike",
+            "discipline": "Force",
+            "useTime": "Bonus Action",
+            "range": "Self",
+            "target": "Self",
+            "duration": "1 round",
+            "description": "You launch yourself in a high-impact strike. Complete details should be confirmed from the rulebook text."
+      },
+      {
+            "level": 2,
+            "name": "Debris Field",
+            "discipline": "Force",
+            "useTime": "Action",
+            "range": "Self",
+            "target": "Up to three loose objects or force masses",
+            "duration": "Concentration, up to 1 minute",
+            "description": "Choose up to three objects not worn or carried. They orbit you. As a bonus action on later turns, launch one at a creature within 60 feet. On a ranged ability attack hit, it deals 3d10 force damage."
+      },
+      {
+            "level": 2,
+            "name": "Novaflare",
+            "discipline": "Energy",
+            "useTime": "Action",
+            "range": "60 feet",
+            "target": "One creature, then up to 2 additional creatures within 20 ft",
+            "duration": "Instantaneous",
+            "description": "Make a ranged ability attack against the initial creature. On hit, it takes 4d8 Energy damage, then arcs to up to two additional creatures. Secondary targets make Dexterity saves or take 3d8 Energy damage, half on success."
+      },
+      {
+            "level": 2,
+            "name": "Prismatic Shatter",
+            "discipline": "Energy",
+            "useTime": "Action",
+            "range": "60 feet",
+            "target": "Point in space",
+            "duration": "Concentration, up to 1 minute",
+            "description": "Create a 15-foot radius prism field. Creatures entering or starting there make a Dexterity save or take 2d8 Energy damage and have disadvantage on their next attack roll; half damage and no additional effect on success. Ranged attacks through it have disadvantage."
+      },
+      {
+            "level": 2,
+            "name": "Ion Tempest",
+            "discipline": "Energy",
+            "useTime": "Action",
+            "range": "90 feet",
+            "target": "Point you can see",
+            "duration": "Concentration, up to 1 minute",
+            "description": "Create a 20-foot-high, 20-foot radius cylinder storm. Creatures save when it appears and at the start of turns. On failure, 3d8 Energy damage and no reactions until next turn; half damage on success. Area lightly obscured; flying movement is difficult terrain."
+      },
+      {
+            "level": 2,
+            "name": "Blacklight Detonation",
+            "discipline": "Energy",
+            "useTime": "Bonus Action",
+            "range": "60 feet",
+            "target": "One creature or object",
+            "duration": "1 round",
+            "description": "Create an inverted-light sphere. At the start of your next turn it detonates unless removed with an action and Strength check against your Ability Save DC. Target and creatures within 10 feet make Dexterity saves; on failure 4d10 Energy damage and blinded until next turn; half damage on success."
+      },
+      {
+            "level": 2,
+            "name": "Mass Override",
+            "discipline": "Tech",
+            "useTime": "Action",
+            "range": "30 feet",
+            "target": "Self",
+            "duration": "Instantaneous",
+            "description": "Each creature of your choice within 30 feet makes an Intelligence save. On failure, it can take an Action or Bonus Action but not both, cannot use Abilities or Devices, and has disadvantage on attack rolls and saving throws until end of your next turn."
+      },
+      {
+            "level": 2,
+            "name": "Kill-Switch",
+            "discipline": "Tech",
+            "useTime": "Reaction",
+            "range": "60 feet",
+            "target": "One creature or construct",
+            "duration": "Instantaneous",
+            "description": "When a creature activates an ability or device, it must make an Intelligence save. On failure, the activation is canceled and wasted, and the target takes 3d10 Thermal damage. On success, activation proceeds but target takes half damage."
+      },
+      {
+            "level": 2,
+            "name": "Carol's Corrosive Nanites",
+            "discipline": "Tech",
+            "useTime": "Action",
+            "range": "90 feet",
+            "target": "Point in space",
+            "duration": "Instantaneous",
+            "description": "Unleash corrosive nanites in a 20-foot radius sphere. Creatures make a Constitution saving throw or take 3d8 chemical damage, half on success. Technological objects in the area automatically take this damage unless protected."
+      },
+      {
+            "level": 2,
+            "name": "Dominate System",
+            "discipline": "Tech",
+            "useTime": "Action",
+            "range": "30 feet",
+            "target": "One creature or construct",
+            "duration": "Concentration, 1 minute",
+            "description": "Attempt to take control of a construct or autonomous system. On a successful Technology check set by the GM, you are treated as admin. You may not command it to harm itself or a creature it sees as an ally."
+      },
+      {
+            "level": 2,
+            "name": "Evo-surge",
+            "discipline": "Bio",
+            "useTime": "Bonus Action",
+            "range": "Touch",
+            "target": "One willing creature",
+            "duration": "Concentration, 1 minute",
+            "description": "Choose one adaptation: Predatory Musculature (+1d8 kinetic melee damage), Reactive Carapace (+2 AC against first attack each round), or Neural Acceleration (+10 movement and advantage on initiative). You may change adaptation as a bonus action while active."
+      },
+      {
+            "level": 2,
+            "name": "Hemorrhagic Bloom",
+            "discipline": "Bio",
+            "useTime": "Action",
+            "range": "15-foot cone",
+            "target": "Self",
+            "duration": "Instantaneous",
+            "description": "Creatures in the cone make a Constitution save. On failure, 3d8 chemical damage and hemorrhaging; every time it takes damage before end of next turn, it takes +1d8 chemical damage. On success, half damage and no additional effect."
+      },
+      {
+            "level": 2,
+            "name": "Writhing Worm",
+            "discipline": "Bio",
+            "useTime": "Action",
+            "range": "30 feet",
+            "target": "One creature",
+            "duration": "1 minute",
+            "description": "The target makes a Constitution save. On failure, it is infected: speed reduced by 10 feet, first time it moves on its turn it takes 2d6 Bio damage, and it repeats the save at the end of each turn."
+      },
+      {
+            "level": 2,
+            "name": "Organic Reclamation",
+            "discipline": "Bio",
+            "useTime": "Reaction",
+            "range": "30 feet",
+            "target": "One creature",
+            "duration": "Instantaneous",
+            "description": "When a creature you can see is reduced to 0 HP, make a Technology or Medicine check. On success, it stabilizes and you gain temporary hit points equal to 3d8 + your ability modifier. No effect on constructs/non-living entities."
+      },
+      {
+            "level": 2,
+            "name": "Synaptic Crash",
+            "discipline": "Mind",
+            "useTime": "Action",
+            "range": "60 feet",
+            "target": "One creature",
+            "duration": "1 round",
+            "description": "The target makes an Intelligence save. On failure, it takes 4d8 exotic/psionic damage, cannot take reactions, and must choose either action, bonus action, or movement on next turn. On success, half damage only."
+      },
+      {
+            "level": 2,
+            "name": "Pandamonium",
+            "discipline": "Mind",
+            "useTime": "Action",
+            "range": "60 feet",
+            "target": "Point you can see",
+            "duration": "Concentration, up to 1 minute",
+            "description": "Release a 20-foot sphere of primal terror. Creatures of your choice make Wisdom saves. On failure, a creature is frightened while in the area, speed 0, and views all creatures as hostile. Repeats save at end of turns."
+      },
+      {
+            "level": 2,
+            "name": "Threat Un-recognition",
+            "discipline": "Mind",
+            "useTime": "Reaction",
+            "range": "60 feet",
+            "target": "One creature",
+            "duration": "Instantaneous",
+            "description": "When a creature makes an attack roll, it makes a Wisdom save. On failure, you may choose a new target or cancel it and inflict 3d10 exotic damage to the attacker and stun it until start of next turn. On success, no effect."
+      },
+      {
+            "level": 2,
+            "name": "Null-sense",
+            "discipline": "Mind",
+            "useTime": "Reaction",
+            "range": "30 feet",
+            "target": "Attacking creature you can see",
+            "duration": "1 minute",
+            "description": "When you are targeted, the attacker makes a Wisdom save. On failure, the attack automatically misses or ability fails and is wasted, and the creature cannot willingly target you again for the duration unless you attack it. On success, the action proceeds with disadvantage."
+      },
+      {
+            "level": 2,
+            "name": "Density Spike",
+            "discipline": "Field",
+            "useTime": "Action",
+            "range": "60 feet",
+            "target": "Point you can see",
+            "duration": "Concentration, up to 1 minute",
+            "description": "Creatures in a 20-foot sphere make a Constitution save. On failure, 3d8 kinetic damage, pulled 10 feet toward center, and movement becomes 0 until start of next turn. On success, half damage and no additional effects."
+      },
+      {
+            "level": 2,
+            "name": "Slipstream",
+            "discipline": "Field",
+            "useTime": "Bonus Action",
+            "range": "60 feet",
+            "target": "Up to three willing creatures",
+            "duration": "1 minute",
+            "description": "Affected creatures gain +15 feet movement speed, ignore difficult terrain, and do not provoke opportunity attacks."
+      },
+      {
+            "level": 2,
+            "name": "Rift-step",
+            "discipline": "Field",
+            "useTime": "Action",
+            "range": "30 feet",
+            "target": "You or one willing creature",
+            "duration": "Instantaneous",
+            "description": "Teleport yourself or one willing creature you can see up to 30 feet. You may target an unwilling creature; it must succeed on a Strength save or be teleported to an unoccupied space you can see."
+      },
+      {
+            "level": 2,
+            "name": "Zero Point Bastion",
+            "discipline": "Field",
+            "useTime": "Action",
+            "range": "30 feet",
+            "target": "Point in space",
+            "duration": "Concentration, up to 1 minute",
+            "description": "Create a 15-foot radius protective dome. Chosen creatures inside gain resistance to kinetic damage and advantage on saves against forced movement. Enemies treat area as difficult terrain and must save when entering or be pushed 10 feet outside."
+      },
+      {
+            "level": 3,
+            "name": "Singularity Engine",
+            "discipline": "Force",
+            "useTime": "Action",
+            "range": "90 feet",
+            "target": "Point you can see",
+            "duration": "Concentration, up to 1 minute",
+            "description": "Create a 20-foot-radius crushing gravity field. Creatures entering or starting there make Strength saves. On failure, 5d8 kinetic damage, prone, and restrained until start of next turn. On success, half damage and not restrained."
+      },
+      {
+            "level": 3,
+            "name": "Hammerfall",
+            "discipline": "Force",
+            "useTime": "Action",
+            "range": "120 feet",
+            "target": "Up to three creatures you can see",
+            "duration": "Instantaneous",
+            "description": "Make an ability attack roll against up to three creatures. On a hit, each target takes 6d8 kinetic damage."
+      },
+      {
+            "level": 3,
+            "name": "Atlas Protocol",
+            "discipline": "Force",
+            "useTime": "Action",
+            "range": "60 feet",
+            "target": "One Huge or smaller creature or object",
+            "duration": "Concentration, up to 1 minute",
+            "description": "A force seizes the target and suspends it up to 20 feet in the air. An unwilling creature makes a Strength save. On failure, it is restrained for the duration and repeats the save at the end of each turn."
+      },
+      {
+            "level": 3,
+            "name": "Solar Flare",
+            "discipline": "Energy",
+            "useTime": "Action",
+            "range": "Self",
+            "target": "Self / 30-foot cone",
+            "duration": "Instantaneous",
+            "description": "Superheated plasma erupts in a 30-foot cone. Creatures make Dexterity saves, taking 8d6 thermal damage on failure or half on success. The ground burns until end of your next turn and becomes difficult terrain."
+      },
+      {
+            "level": 3,
+            "name": "Arc-chain",
+            "discipline": "Energy",
+            "useTime": "Action",
+            "range": "90 feet",
+            "target": "One creature you can see",
+            "duration": "Instantaneous",
+            "description": "The target makes a Dexterity save, taking 6d8 energy damage on failure or half on success. On a failed save, the current leaps to up to three creatures within 20 feet, each making a Dexterity save for 4d8 damage on failure and no damage on success."
+      },
+      {
+            "level": 3,
+            "name": "Emissions Halo",
+            "discipline": "Energy",
+            "useTime": "Action",
+            "range": "Self",
+            "target": "Self (30-ft radius)",
+            "duration": "Concentration, up to 1 minute",
+            "description": "Hostile creatures entering or starting in the 30-foot radius make Constitution saves, taking 4d6 thermal damage on failure or half on success. Allies inside gain resistance to thermal damage."
+      },
+      {
+            "level": 3,
+            "name": "Swarm Release",
+            "discipline": "Tech",
+            "useTime": "Action",
+            "range": "60 feet",
+            "target": "Point you can see",
+            "duration": "Concentration, up to 1 minute",
+            "description": "Deploy a cloud of autonomous drones in a 20-foot cube. Hostiles entering or starting there make Dexterity saves, taking 4d6 energy damage on failure or half on success. They also have disadvantage on ranged attack rolls."
+      },
+      {
+            "level": 3,
+            "name": "Override Prime",
+            "discipline": "Tech",
+            "useTime": "Action",
+            "range": "60 feet",
+            "target": "One construct, autonomous vehicle, or device",
+            "duration": "Until end of your next turn",
+            "description": "The target makes an Intelligence save. On failure, you control its movement and actions until the end of your next turn. You cannot cause it to harm itself or a friendly creature."
+      },
+      {
+            "level": 3,
+            "name": "Weapon X",
+            "discipline": "Tech",
+            "useTime": "Bonus Action",
+            "range": "Touch",
+            "target": "One weapon",
+            "duration": "Concentration, 1 minute",
+            "description": "Reconfigure a weapon for maximum lethality. While wielded, the user gains +2 to attack rolls and weapon attacks deal an extra 2d6 damage of a type you choose."
+      },
+      {
+            "level": 3,
+            "name": "Renewal",
+            "discipline": "Bio",
+            "useTime": "Action",
+            "range": "30 feet",
+            "target": "Up to three creatures you can see",
+            "duration": "Instantaneous",
+            "description": "Each willing target regains 6d8 hit points and may immediately end one condition affecting it."
+      },
+      {
+            "level": 3,
+            "name": "Apex Mutation",
+            "discipline": "Bio",
+            "useTime": "Bonus Action",
+            "range": "30 feet",
+            "target": "One willing creature",
+            "duration": "Concentration, up to 1 minute",
+            "description": "The target gains +2 AC, +20 feet movement speed, and advantage on Strength checks and saving throws."
+      },
+      {
+            "level": 3,
+            "name": "Spore Storm",
+            "discipline": "Bio",
+            "useTime": "Action",
+            "range": "90 feet",
+            "target": "Point you can see",
+            "duration": "Concentration, up to 1 minute",
+            "description": "A 20-foot-radius sphere of toxic spores. Hostile creatures inside make Constitution saves or take 4d8 chemical damage and become poisoned until start of next turn. On success, half damage and not poisoned."
+      },
+      {
+            "level": 3,
+            "name": "Network Collapse",
+            "discipline": "Mind",
+            "useTime": "Action",
+            "range": "60 feet",
+            "target": "Up to three creatures you can see",
+            "duration": "Instantaneous",
+            "description": "Targets make Intelligence saves. On failure, 6d8 psychic damage and stunned until the start of your next turn. On success, half damage and no other effects."
+      },
+      {
+            "level": 3,
+            "name": "Tyrant Signal",
+            "discipline": "Mind",
+            "useTime": "Action",
+            "range": "60 feet",
+            "target": "Self (30-ft radius)",
+            "duration": "Concentration, up to 1 minute",
+            "description": "Hostile creatures who can see or hear you make Wisdom saves or become frightened. They repeat the save at end of turns. When frightened this way, roll a d4 on their first attack each turn; on even, they attack a friendly creature at random or the attack fails if none are available."
+      },
+      {
+            "level": 3,
+            "name": "Redaction",
+            "discipline": "Mind",
+            "useTime": "Action",
+            "range": "30 feet",
+            "target": "One creature you can see",
+            "duration": "24 hours",
+            "description": "On a failed Charisma save, the target is charmed by you. While charmed, you may modify or replace up to 24 hours of memory involving one event lasting no more than 10 minutes, within ability limits. Charm ends if target takes damage or is affected by another ability."
+      },
+      {
+            "level": 3,
+            "name": "Spatial Fracture",
+            "discipline": "Field",
+            "useTime": "Action",
+            "range": "90 feet",
+            "target": "Point you can see",
+            "duration": "Concentration, up to 1 minute",
+            "description": "Create a 60-foot long, 10-foot high, 1-foot wide rift. Area within 5 feet is difficult terrain. Creatures in or touching it make Dexterity saves or take 4d8 exotic damage, half on success. Creatures ending their turn near it take 4d8 exotic damage."
+      },
+      {
+            "level": 3,
+            "name": "Short-phase Gate",
+            "discipline": "Field",
+            "useTime": "Action",
+            "range": "120 feet",
+            "target": "Two points you can see",
+            "duration": "1 minute",
+            "description": "Open linked portals between two points you can see. Each portal is large enough for a Medium creature. Entering one immediately exits the other."
+      },
+      {
+            "level": 3,
+            "name": "Interdimensional Space",
+            "discipline": "Field",
+            "useTime": "1 minute",
+            "range": "30 feet",
+            "target": "Point you can see",
+            "duration": "1 hour",
+            "description": "Open a doorway of crackling energy on a flat surface leading to a 30-foot interdimensional space. When the ability ends, the door disappears and anything inside remains trapped."
+      },
+      {
+            "level": 4,
+            "name": "Meteoric Inertia",
+            "discipline": "Force",
+            "useTime": "Action",
+            "range": "120 feet",
+            "target": "One Large or smaller creature, object, or structure",
+            "duration": "Instantaneous",
+            "description": "A creature makes a Strength save. On failure, you hurl it up to 120 feet. If it collides with a surface or creature, both take 12d10 kinetic damage and fall prone. On success, target takes half damage and is not moved."
+      },
+      {
+            "level": 4,
+            "name": "Potential Lock",
+            "discipline": "Force",
+            "useTime": "Action",
+            "range": "Self",
+            "target": "Self",
+            "duration": "Concentration, up to 1 minute",
+            "description": "Hostiles treat a 30-foot-radius sphere centered on you as difficult terrain. When a hostile creature moves willingly inside, it takes 4d10 kinetic damage. As a bonus action, move one creature/object within the area up to 20 feet unless it succeeds on a Strength save. You gain flying speed equal to your movement."
+      },
+      {
+            "level": 4,
+            "name": "Nova Event",
+            "discipline": "Energy",
+            "useTime": "Action",
+            "range": "120 feet",
+            "target": "Point you can see",
+            "duration": "Instantaneous",
+            "description": "A 40-foot-radius stellar burst. Creatures make Dexterity saves, taking 14d8 thermal damage on failure or half on success. Unworn/unattended objects ignite and the area sheds bright light for 1 minute."
+      },
+      {
+            "level": 4,
+            "name": "Entropy Core",
+            "discipline": "Energy",
+            "useTime": "Action",
+            "range": "Self",
+            "target": "Self",
+            "duration": "Concentration, up to 1 minute",
+            "description": "You gain flying speed equal to twice your movement, resistance to thermal and energy damage, and your attacks deal +3d8 energy damage. Hostiles starting within 15 feet take 4d6 thermal damage."
+      },
+      {
+            "level": 4,
+            "name": "Titan Deployment",
+            "discipline": "Tech",
+            "useTime": "Action",
+            "range": "30 feet",
+            "target": "Point you can see",
+            "duration": "Concentration, up to 10 minutes",
+            "description": "Deploy a Gargantuan autonomous war machine in an unoccupied space. The Titan uses a GM-determined stat block, acts immediately after your turn, obeys commands, and remains until destroyed or the duration ends."
+      },
+      {
+            "level": 4,
+            "name": "Omninet Controls",
+            "discipline": "Tech",
+            "useTime": "Action",
+            "range": "60 feet",
+            "target": "Self (60-ft radius)",
+            "duration": "Concentration, up to 1 minute",
+            "description": "Autonomous constructs in the area make Intelligence saves. On failure, they become disabled or controlled by you. Non-autonomous constructs are automatically affected. Biological minds are unaffected."
+      },
+      {
+            "level": 4,
+            "name": "Genesis Pulse",
+            "discipline": "Bio",
+            "useTime": "Action",
+            "range": "60 feet",
+            "target": "Up to six creatures you can see",
+            "duration": "Instantaneous",
+            "description": "Each target regains 10d8 hit points, may end one condition, and may stand if prone. A creature that died within the last minute may return to life with 1 hit point if targeted."
+      },
+      {
+            "level": 4,
+            "name": "Apex Swarm",
+            "discipline": "Bio",
+            "useTime": "Action",
+            "range": "90 feet",
+            "target": "Point you can see",
+            "duration": "Concentration, up to 1 minute",
+            "description": "Create a 30-foot-radius, 100-foot-tall cylinder of engineered organisms. Hostiles entering or starting there make Constitution saves, taking 8d8 chemical damage on failure or half on success. Allies starting in the area gain 10 temporary hit points."
+      },
+      {
+            "level": 4,
+            "name": "Sovereign Will",
+            "discipline": "Mind",
+            "useTime": "Action",
+            "range": "60 feet",
+            "target": "One creature you can see",
+            "duration": "Concentration, up to 1 minute",
+            "description": "The target makes a Charisma save. On failure, it is charmed and you control its movement, actions, and reactions. It repeats the save at the end of each turn. Consecutive failures may make the charm permanent until it takes damage from you or receives treatment."
+      },
+      {
+            "level": 4,
+            "name": "Neuron Purge",
+            "discipline": "Mind",
+            "useTime": "Action",
+            "range": "120 feet",
+            "target": "One creature you can see",
+            "duration": "Instantaneous",
+            "description": "The target makes a Constitution save. On failure, it takes 20d10 exotic damage; on success, half damage. If this damage brings it to 0 hit points, it automatically fails all death saving throws."
+      },
+      {
+            "level": 4,
+            "name": "Event Horizon",
+            "discipline": "Field",
+            "useTime": "Action",
+            "range": "120 feet",
+            "target": "Point you can see",
+            "duration": "Concentration, up to 1 minute",
+            "description": "Create a 40-foot-radius spacetime distortion. Area is difficult terrain and opaque from inside/out. Creatures entering or starting there take 3d8 kinetic damage and cannot benefit from teleportation or forced movement. Hostiles starting there make Strength saves or speed becomes 0 until next turn."
+      },
+      {
+            "level": 4,
+            "name": "Foldgate Prime",
+            "discipline": "Field",
+            "useTime": "1 minute",
+            "range": "GM-defined",
+            "target": "Two points you know or can see",
+            "duration": "10 minutes",
+            "description": "Attempt to create two linked portals between familiar points. Each is large enough for vehicles and Huge creatures. Roll d100; GM sets required result based on distance and familiarity. On success, portals open for duration; on failure, no portals appear."
+      }
+];
+    const abilityNames = { strength: "Strength", dexterity: "Dexterity", constitution: "Constitution", intelligence: "Intelligence", wisdom: "Wisdom", charisma: "Charisma" };
+    const skills = [["acrobatics","Acrobatics","dexterity"],["athletics","Athletics","strength"],["deception","Deception","charisma"],["ecology","Ecology","intelligence"],["fauna","Fauna","wisdom"],["history","History","intelligence"],["insight","Insight","wisdom"],["intimidation","Intimidation","charisma"],["investigation","Investigation","intelligence"],["medicine","Medicine","wisdom"],["perception","Perception","wisdom"],["performance","Performance","charisma"],["persuasion","Persuasion","charisma"],["sleightOfHand","Sleight of Hand","dexterity"],["spacefaring","Spacefaring","intelligence"],["stealth","Stealth","dexterity"],["survival","Survival","wisdom"],["technology","Technology","intelligence"]];
+    const emptyAbility = () => ({ name: "", discipline: "", useTime: "", range: "", target: "", duration: "", description: "" });
+
+    const protectionCategories = {
+      "Light Defense": {
+        acText: "12 + Dex modifier",
+        calculate: () => 12 + mod(character.attributes.dexterity),
+        rules: ["AC: 12 + Dex modifier"],
+        examples: ["Tactical stealth suit", "Reinforced spacer jacket", "Nano-fiber weave", "Hardlight generator"]
+      },
+      "Medium Defense": {
+        acText: "14 + Dex modifier",
+        calculate: () => 14 + mod(character.attributes.dexterity),
+        rules: ["Base AC: 14 + Dex modifier"],
+        examples: ["Combat harness", "Reinforced exoskeleton", "Riot armor", "Hardened tactical plating"]
+      },
+      "Heavy Defense": {
+        acText: "16",
+        calculate: () => 16,
+        rules: ["Base AC: 16", "Dex modifier does not apply", "Disadvantage on Stealth"],
+        examples: ["Hydraulic exosuit", "Siege plating", "Corporate enforcement armor", "Warframe shell"]
+      },
+      "Powered Defense": {
+        acText: "20",
+        calculate: () => 20,
+        rules: ["Base AC: 20", "Dex modifier does not apply", "Strength 15 requirement", "Disadvantage on Stealth"],
+        examples: ["Powered Armor", "Small mech suit", "Gravity Amplification array"]
+      }
+    };
+    const blank = { characterName: "", playerName: "", race: "Terran", className: "Captain", level: 1, experience: "", background: "Scavenger", characterDescription: "", characterArt: "", proficiencyBonus: 2, attributes: { strength: 10, dexterity: 10, constitution: 10, intelligence: 10, wisdom: 10, charisma: 10 }, saves: { strength: false, dexterity: false, constitution: false, intelligence: false, wisdom: false, charisma: false }, skills: Object.fromEntries(skills.map(([key]) => [key, false])), armorClass: 10, initiativeBonus: 0, speed: 30, maxHp: 8, currentHp: 8, tempHp: 0, shield: 0, recovery: "1d8", weapons: [{ name: "", type: "", damage: "", properties: "", range: "", description: "" }], protectionName: "", protectionCategory: "", protectionDefense: "", protectionProperties: "", protectionDescription: "", powerSource: "", powerReserve: { 0: 0, 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 }, abilities: { 0: [{ name: "Flick", discipline: "Force", useTime: "Bonus Action", range: "30 feet", target: "One unattended object of Medium size or smaller, or an unsecured loose item held by a creature", duration: "Instantaneous", description: "You deliver a sharp impulse to a nearby object, causing it to fly up to 10 feet in a direction of your choosing. If the object was held by a creature, that creature must succeed on a Strength saving throw against your Ability Save DC or drop the object." }], 1: [emptyAbility()], 2: [emptyAbility()], 3: [emptyAbility()], 4: [emptyAbility()], 5: [emptyAbility()] }, devices: [{ name: "", category: "", integrated: false, effect: "" }], inventoryItems: [{ name: "", quantity: 1, category: "", weight: "", description: "" }], credits: 0, traits: "", features: [{ name: "Versatile Mind", description: "Once per long rest, reroll a failed ability check." }], inventory: "", notes: "" };
+    let character = loadLocal();
+    function clone(obj){ return JSON.parse(JSON.stringify(obj)); }
+    function mod(score){ return Math.floor((Number(score || 0) - 10) / 2); }
+    function signed(num){ return num >= 0 ? `+${num}` : `${num}`; }
+    function saveLocal(){ localStorage.setItem("starboundCharacter", JSON.stringify(character)); }
+    function loadLocal(){ try { return mergeCharacter(clone(blank), JSON.parse(localStorage.getItem("starboundCharacter") || "{}")); } catch { return clone(blank); } }
+    function mergeCharacter(base, saved){ const merged = { ...base, ...saved }; merged.attributes = { ...base.attributes, ...(saved.attributes || {}) }; merged.saves = { ...base.saves, ...(saved.saves || {}) }; merged.skills = { ...base.skills, ...(saved.skills || {}) }; merged.powerReserve = { ...base.powerReserve, ...(saved.powerReserve || {}) }; merged.abilities = { ...base.abilities, ...(saved.abilities || {}) }; for (let lvl=0; lvl<=5; lvl++){ merged.abilities[lvl] = (merged.abilities[lvl] || [emptyAbility()]).map(normalizeAbility); } merged.weapons = (merged.weapons || []).map(normalizeWeapon); return merged; }
+    function normalizeAbility(a){ if (a.description === undefined && (a.effect !== undefined || a.cost !== undefined)) return { name: a.name || "", discipline: a.discipline || "", useTime: a.useTime || "", range: a.range || "", target: a.target || "", duration: a.duration || "", description: a.effect || "" }; return { ...emptyAbility(), ...a }; }
+    function normalizeWeapon(w){ return { name: w?.name || "", type: w?.type || w?.weaponType || "", damage: w?.damage || "", properties: w?.properties || w?.notes || "", range: w?.range || "", description: w?.description || "", bonus: w?.bonus || "" }; }
+    function normalizeInventoryItem(item){ return { name: item?.name || "", quantity: Number(item?.quantity || 1), category: item?.category || "", weight: item?.weight || "", description: item?.description || item?.notes || "" }; }
+    function normalizeFeature(feature){ return { name: feature?.name || "", description: feature?.description || feature?.notes || "" }; }
+    function populateSelect(id, options){ const select = document.getElementById(id); select.innerHTML = options.map(o => `<option value="${o}">${o}</option>`).join(""); }
+    function setValue(id, value){ document.getElementById(id).value = value ?? ""; }
+    function bindValue(id, key, type = "text"){ const el = document.getElementById(id); el.addEventListener("input", () => { character[key] = type === "number" ? Number(el.value) : el.value; saveLocal(); renderDynamic(); }); }
+    function initialize(){ populateSelect("race", races); populateSelect("className", classes); populateSelect("background", backgrounds); populateDeviceTemplates(); populateAbilityTemplates(); ["characterName","playerName","race","className","experience","background","characterDescription","recovery","protectionName","protectionCategory","protectionDefense","protectionProperties","protectionDescription","powerSource","traits"].forEach(id => bindValue(id, id)); ["level","proficiencyBonus","armorClass","initiativeBonus","speed","maxHp","currentHp","tempHp","shield","credits"].forEach(id => bindValue(id, id, "number")); document.getElementById("notesField").addEventListener("input", e => { character.notes = e.target.value; saveLocal(); }); document.querySelectorAll(".tab").forEach(btn => { btn.addEventListener("click", () => { document.querySelectorAll(".tab, .tab-page").forEach(el => el.classList.remove("active")); btn.classList.add("active"); document.getElementById(btn.dataset.tab).classList.add("active"); }); }); document.getElementById("importFile").addEventListener("change", importCharacter);
+      const artInput = document.getElementById("characterArtInput");
+      if (artInput) artInput.addEventListener("change", importCharacterArt);
+      renderAll(); }
+    function renderAll(){ Object.keys(character).forEach(key => { if (document.getElementById(key) && typeof character[key] !== "object") setValue(key, character[key]); }); setValue("notesField", character.notes); renderDynamic(); }
+    function renderDynamic(){ renderAbilityPreview(); renderAbilityScores(); renderSkills(); renderDerived(); renderWeapons(); renderProtection(); renderPowerReserve(); renderAbilityLevels(); renderDevices(); renderInventory(); renderFeatures(); renderCharacterArt(); saveLocal(); }
+
+    function renderAbilityPreview(){
+      const preview = document.getElementById("abilityPreview");
+      if (!preview) return;
+      preview.innerHTML = Object.entries(abilityNames).map(([key, label]) => `
+        <div class="preview-stat">
+          <div class="preview-stat-name">${label.slice(0, 3)}</div>
+          <div class="preview-stat-score">${character.attributes[key]}</div>
+          <div class="preview-stat-mod">${signed(mod(character.attributes[key]))}</div>
+        </div>
+      `).join("");
+    }
+
+    function renderAbilityScores(){ document.getElementById("abilityScores").innerHTML = Object.entries(abilityNames).map(([key,label]) => `<div class="ability-card"><div class="label-text">${label}</div><input type="number" value="${character.attributes[key]}" onchange="updateAttribute('${key}', this.value)" /><div class="mod">${signed(mod(character.attributes[key]))}</div><label style="display:flex;justify-content:center;gap:6px;margin-top:8px;font-size:12px;font-weight:bold;color:var(--muted)"><input type="checkbox" ${character.saves[key] ? "checked" : ""} onchange="updateSave('${key}', this.checked)" /> Save Proficiency</label></div>`).join(""); }
+    function updateAttribute(key,value){ character.attributes[key] = Number(value); renderDynamic(); }
+    function updateSave(key,value){ character.saves[key] = value; renderDynamic(); }
+    function renderSkills(){ document.getElementById("skills").innerHTML = skills.map(([key,label,ability]) => { const total = mod(character.attributes[ability]) + (character.skills[key] ? Number(character.proficiencyBonus) : 0); return `<label class="check-row"><span><input type="checkbox" ${character.skills[key] ? "checked" : ""} onchange="updateSkill('${key}', this.checked)" /> ${label}</span><strong>${signed(total)}</strong></label>`; }).join(""); }
+    function updateSkill(key,value){ character.skills[key] = value; renderDynamic(); }
+    function renderDerived(){ const passive = 10 + mod(character.attributes.wisdom) + (character.skills.perception ? Number(character.proficiencyBonus) : 0); const init = mod(character.attributes.dexterity) + Number(character.initiativeBonus || 0); const dc = 8 + Number(character.proficiencyBonus || 0) + mod(character.attributes.charisma); const atk = Number(character.proficiencyBonus || 0) + mod(character.attributes.charisma); document.getElementById("derivedStats").innerHTML = `Passive Perception: ${passive}<br>Initiative Total: ${signed(init)}`; document.getElementById("abilityDc").innerHTML = `Ability Save DC<br><span style="font-size:24px">${dc}</span>`; document.getElementById("abilityAttack").innerHTML = `Ability Attack<br><span style="font-size:24px">${signed(atk)}</span>`; }
+    function renderWeapons(){
+      document.getElementById("weapons").innerHTML = character.weapons.map((w,i) => {
+        const weapon = normalizeWeapon(w);
+        character.weapons[i] = weapon;
+        return `<div class="weapon-row">
+          <div class="weapon-top-grid">
+            <label><span class="label-text">Weapon Name</span><input placeholder="Weapon name" value="${escapeHtml(weapon.name)}" oninput="character.weapons[${i}].name=this.value; saveLocal()" /></label>
+            <label><span class="label-text">Weapon Type</span><select onchange="character.weapons[${i}].type=this.value; saveLocal()">
+              <option value="" ${weapon.type === "" ? "selected" : ""}>Choose type</option>
+              <optgroup label="Melee">
+                ${["Melee - Light","Melee - Medium","Melee - Heavy","Melee - Reach"].map(type => `<option value="${type}" ${weapon.type === type ? "selected" : ""}>${type}</option>`).join("")}
+              </optgroup>
+              <optgroup label="Ranged">
+                ${["Ranged - Light","Ranged - Medium","Ranged - Heavy","Ranged - Sniper/Precision","Ranged - Scatter"].map(type => `<option value="${type}" ${weapon.type === type ? "selected" : ""}>${type}</option>`).join("")}
+              </optgroup>
+            </select></label>
+            <label><span class="label-text">Damage</span><input placeholder="Damage" value="${escapeHtml(weapon.damage)}" oninput="character.weapons[${i}].damage=this.value; saveLocal()" /></label>
+            <label><span class="label-text">Properties</span><input placeholder="Properties" value="${escapeHtml(weapon.properties)}" oninput="character.weapons[${i}].properties=this.value; saveLocal()" /></label>
+            <label><span class="label-text">Range</span><input placeholder="Range" value="${escapeHtml(weapon.range)}" oninput="character.weapons[${i}].range=this.value; saveLocal()" /></label>
+            <button class="delete-btn" onclick="deleteWeapon(${i})">Delete</button>
+          </div>
+          <label><span class="label-text">Weapon Description</span><textarea placeholder="Special rules, appearance, ammo, reload, critical effects, upgrades, or notes..." oninput="character.weapons[${i}].description=this.value; saveLocal()">${escapeHtml(weapon.description)}</textarea></label>
+        </div>`;
+      }).join("");
+    }
+    function addWeapon(){ character.weapons.push({ name:"", type:"", damage:"", properties:"", range:"", description:"" }); renderDynamic(); }
+    function deleteWeapon(i){ character.weapons.splice(i,1); renderDynamic(); }
+
+    function renderProtection(){
+      const category = character.protectionCategory;
+      const data = protectionCategories[category];
+      const acBox = document.getElementById("protectionAcBox");
+      const details = document.getElementById("protectionDetails");
+      if (!acBox || !details) return;
+
+      if (!data) {
+        acBox.innerHTML = "Choose a protection category";
+        details.innerHTML = "Protection category rules and examples will appear here.";
+        return;
+      }
+
+      const calculated = data.calculate();
+      acBox.innerHTML = `<span class="label-text">Calculated AC</span><span class="big-number">${calculated}</span><span>${data.acText}</span>`;
+
+      details.innerHTML = `
+        <strong>${category}</strong>
+        <div><b>Rules:</b></div>
+        <ul>${data.rules.map(rule => `<li>${rule}</li>`).join("")}</ul>
+        <div style="margin-top:8px"><b>Examples / flavor only:</b> ${data.examples.join(", ")}</div>
+      `;
+    }
+
+    function applyProtectionAc(){
+      const data = protectionCategories[character.protectionCategory];
+      if (!data) {
+        alert("Choose a protection category first.");
+        return;
+      }
+      character.armorClass = data.calculate();
+      setValue("armorClass", character.armorClass);
+      renderDynamic();
+    }
+
+    function renderPowerReserve(){ document.getElementById("powerReserve").innerHTML = [0,1,2,3,4,5].map(lvl => `<label><span class="label-text">Level ${lvl} Reserve</span><input type="number" value="${character.powerReserve[lvl]}" oninput="character.powerReserve[${lvl}]=Number(this.value); saveLocal()" /></label>`).join(""); }
+
+    function populateAbilityTemplates(){
+      const select = document.getElementById("abilityTemplateSelect");
+      if (!select) return;
+      const grouped = abilityTemplates.map((ability, index) => {
+        const label = `L${ability.level} — ${ability.discipline} — ${ability.name}`;
+        return `<option value="${index}">${label}</option>`;
+      }).join("");
+      select.innerHTML = `<option value="">Choose an ability...</option>` + grouped;
+    }
+
+    function addSelectedAbility(){
+      const select = document.getElementById("abilityTemplateSelect");
+      if (!select || select.value === "") {
+        alert("Choose an ability first.");
+        return;
+      }
+      const template = abilityTemplates[Number(select.value)];
+      const lvl = template.level;
+      if (!character.abilities[lvl]) character.abilities[lvl] = [];
+      character.abilities[lvl].push({
+        name: template.name,
+        discipline: template.discipline,
+        useTime: template.useTime,
+        range: template.range,
+        target: template.target,
+        duration: template.duration,
+        description: template.description
+      });
+      select.value = "";
+      renderDynamic();
+    }
+
+    function renderAbilityLevels(){ document.getElementById("abilityLevels").innerHTML = [0,1,2,3,4,5].map(lvl => `<div class="panel"><div class="panel-title">Level ${lvl} Abilities</div><div class="panel-body"><div class="row-list">${character.abilities[lvl].map((a,i) => `<div class="ability-entry"><div class="ability-header-grid"><label><span class="label-text">Ability Name</span><input value="${escapeHtml(a.name)}" oninput="character.abilities[${lvl}][${i}].name=this.value; saveLocal()" /></label><label><span class="label-text">Discipline</span><input value="${escapeHtml(a.discipline)}" oninput="character.abilities[${lvl}][${i}].discipline=this.value; saveLocal()" /></label><button class="delete-btn" onclick="deleteAbility(${lvl}, ${i})">Delete</button></div><div class="ability-detail-grid"><label><span class="label-text">Use Time</span><input value="${escapeHtml(a.useTime)}" oninput="character.abilities[${lvl}][${i}].useTime=this.value; saveLocal()" /></label><label><span class="label-text">Range</span><input value="${escapeHtml(a.range)}" oninput="character.abilities[${lvl}][${i}].range=this.value; saveLocal()" /></label><label><span class="label-text">Target</span><input value="${escapeHtml(a.target)}" oninput="character.abilities[${lvl}][${i}].target=this.value; saveLocal()" /></label><label><span class="label-text">Duration</span><input value="${escapeHtml(a.duration)}" oninput="character.abilities[${lvl}][${i}].duration=this.value; saveLocal()" /></label></div><label><span class="label-text">Ability Description</span><textarea placeholder="What the ability does, saving throw, damage, conditions, and scaling..." oninput="character.abilities[${lvl}][${i}].description=this.value; saveLocal()">${escapeHtml(a.description)}</textarea></label></div>`).join("")}</div><button class="add-btn" onclick="addAbility(${lvl})">+ Add Level ${lvl} Ability</button></div></div>`).join(""); }
+    function addAbility(lvl){ character.abilities[lvl].push(emptyAbility()); renderDynamic(); }
+    function deleteAbility(lvl,i){ character.abilities[lvl].splice(i,1); renderDynamic(); }
+
+    function populateDeviceTemplates(){
+      const select = document.getElementById("deviceTemplateSelect");
+      if (!select) return;
+      select.innerHTML = `<option value="">Choose a device...</option>` + deviceTemplates.map((device, index) => `<option value="${index}">${device.name} — ${device.type}</option>`).join("");
+    }
+
+    function renderDevices(){
+      document.getElementById("devicesList").innerHTML = character.devices.map((d,i) => `<div class="device-row"><div class="device-top"><input placeholder="Device name" value="${escapeHtml(d.name)}" oninput="character.devices[${i}].name=this.value; saveLocal()" /><input placeholder="Type / Category" value="${escapeHtml(d.category || d.type || "")}" oninput="character.devices[${i}].category=this.value; saveLocal()" /><button class="delete-btn" onclick="deleteDevice(${i})">Delete</button></div><label style="display:flex;gap:8px;align-items:center;font-weight:bold;font-size:14px"><input type="checkbox" ${d.integrated ? "checked" : ""} onchange="character.devices[${i}].integrated=this.checked; saveLocal()" /> Integrated</label><textarea placeholder="Effect / integration notes" oninput="character.devices[${i}].effect=this.value; saveLocal()">${escapeHtml(d.effect)}</textarea></div>`).join("");
+    }
+
+    function addSelectedDevice(){
+      const select = document.getElementById("deviceTemplateSelect");
+      if (!select || select.value === "") {
+        alert("Choose a device first.");
+        return;
+      }
+      const template = deviceTemplates[Number(select.value)];
+      character.devices.push({ name: template.name, category: template.type, integrated: false, effect: template.effect });
+      select.value = "";
+      renderDynamic();
+    }
+
+    function addDevice(){ character.devices.push({ name:"", category:"", integrated:false, effect:"" }); renderDynamic(); }
+    function deleteDevice(i){ character.devices.splice(i,1); renderDynamic(); }
+    function renderCharacterArt(){
+      const preview = document.getElementById("characterArtPreview");
+      if (!preview) return;
+      if (character.characterArt) {
+        preview.innerHTML = `<img src="${character.characterArt}" alt="Character art preview" />`;
+      } else {
+        preview.textContent = "No character art uploaded";
+      }
+    }
+
+    function importCharacterArt(event){
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        character.characterArt = reader.result;
+        saveLocal();
+        renderCharacterArt();
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function removeCharacterArt(){
+      character.characterArt = "";
+      const input = document.getElementById("characterArtInput");
+      if (input) input.value = "";
+      saveLocal();
+      renderCharacterArt();
+    }
+
+    function renderFeatures(){
+      const list = document.getElementById("featuresList");
+      if (!list) return;
+
+      if (!character.features || !Array.isArray(character.features)) {
+        character.features = [{ name: "", description: "" }];
+      }
+
+      list.innerHTML = character.features.map((feature, i) => `
+        <div class="feature-row">
+          <div class="feature-top">
+            <label><span class="label-text">Feature / Talent Name</span><input placeholder="Ex: Versatile Mind" value="${escapeHtml(feature.name)}" oninput="character.features[${i}].name=this.value; saveLocal()" /></label>
+            <button class="delete-btn" onclick="deleteFeature(${i})">Delete</button>
+          </div>
+          <label><span class="label-text">Description</span><textarea placeholder="Ex: Once per long rest, reroll a failed ability check." oninput="character.features[${i}].description=this.value; saveLocal()">${escapeHtml(feature.description)}</textarea></label>
+        </div>
+      `).join("");
+    }
+
+    function addFeature(){
+      if (!character.features || !Array.isArray(character.features)) character.features = [];
+      character.features.push({ name: "", description: "" });
+      renderDynamic();
+    }
+
+    function deleteFeature(i){
+      character.features.splice(i, 1);
+      renderDynamic();
+    }
+
+    function renderInventory(){
+      const list = document.getElementById("inventoryList");
+      const creditsDisplay = document.getElementById("creditsDisplay");
+      if (creditsDisplay) creditsDisplay.textContent = Number(character.credits || 0).toLocaleString();
+      if (!list) return;
+
+      if (!character.inventoryItems || !Array.isArray(character.inventoryItems)) {
+        character.inventoryItems = [{ name: "", quantity: 1, category: "", weight: "", description: "" }];
+      }
+
+      list.innerHTML = character.inventoryItems.map((item, i) => `
+        <div class="inventory-row">
+          <div class="inventory-top">
+            <label><span class="label-text">Item Name</span><input placeholder="Item name" value="${escapeHtml(item.name)}" oninput="character.inventoryItems[${i}].name=this.value; saveLocal()" /></label>
+            <label><span class="label-text">Qty</span><input type="number" min="0" value="${escapeHtml(item.quantity)}" oninput="character.inventoryItems[${i}].quantity=Number(this.value); saveLocal()" /></label>
+            <label><span class="label-text">Category</span><input placeholder="Gear / Tool / Consumable" value="${escapeHtml(item.category)}" oninput="character.inventoryItems[${i}].category=this.value; saveLocal()" /></label>
+            <label><span class="label-text">Weight / Bulk</span><input placeholder="Optional" value="${escapeHtml(item.weight)}" oninput="character.inventoryItems[${i}].weight=this.value; saveLocal()" /></label>
+            <button class="delete-btn" onclick="deleteInventoryItem(${i})">Delete</button>
+          </div>
+          <label><span class="label-text">Item Description / Notes</span><textarea placeholder="What it does, charges, special rules, where it came from..." oninput="character.inventoryItems[${i}].description=this.value; saveLocal()">${escapeHtml(item.description)}</textarea></label>
+        </div>
+      `).join("");
+    }
+
+    function addInventoryItem(){
+      if (!character.inventoryItems || !Array.isArray(character.inventoryItems)) character.inventoryItems = [];
+      character.inventoryItems.push({ name: "", quantity: 1, category: "", weight: "", description: "" });
+      renderDynamic();
+    }
+
+    function deleteInventoryItem(i){
+      character.inventoryItems.splice(i, 1);
+      renderDynamic();
+    }
+
+    function saveCharacter(){ const blob = new Blob([JSON.stringify(character, null, 2)], { type: "application/json" }); const url = URL.createObjectURL(blob); const a = document.createElement("a"); a.href = url; a.download = `${character.characterName || "starbound-character"}.json`; a.click(); URL.revokeObjectURL(url); }
+    function importCharacter(event){ const file = event.target.files[0]; if (!file) return; const reader = new FileReader(); reader.onload = () => { try { character = mergeCharacter(clone(blank), JSON.parse(reader.result)); saveLocal(); renderAll(); } catch { alert("That file could not be loaded."); } }; reader.readAsText(file); }
+    function resetCharacter(){ if (!confirm("Reset this character sheet?")) return; character = clone(blank); saveLocal(); renderAll(); }
+    function escapeHtml(value){ return String(value ?? "").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;"); }
+    initialize();
+  </script>
+</body>
+</html>
